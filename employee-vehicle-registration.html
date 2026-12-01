@@ -133,18 +133,18 @@ function renderEmployeeRosterRows(){
  tbody.innerHTML=employeeRosterRows.map(x=>{
   const inactive=x.roster_status==="inactive";
   const status=x.roster_status==="active"?"ใช้งาน":inactive?"ลาออก / ปิดใช้งาน":"รอยืนยันข้อมูล";
-  const actions="<button class='secondary' onclick='editEmployee(this)' data-id='"+esc(x.employee_id)+"' data-name='"+esc(x.name_th)+"' data-dept='"+esc(x.department||"")+"'>แก้ไข</button>"+(inactive?"":" <button class='secondary' style='color:#b42318' onclick='deactivateEmployee(this)' data-id='"+esc(x.employee_id)+"' data-name='"+esc(x.name_th)+"'>แจ้งลาออก</button>");
+  const actions="<button class='secondary' onclick='editEmployee(this)' data-id='"+esc(x.employee_id)+"' data-name='"+esc(x.name_th)+"' data-dept='"+esc(x.department||"")+"'>แก้ไข</button>"+(inactive?"":" <button class='secondary' style='color:#b42318' onclick='deactivateEmployee(this)' data-id='"+esc(x.employee_id)+"' data-name='"+esc(x.name_th)+"'>ลบพนักงาน</button>");
   return "<tr><td>"+esc(x.employee_id)+"</td><td>"+esc(x.name_th)+"</td><td>"+esc(x.department||"-")+"</td><td>"+status+"</td><td>"+actions+"</td></tr>";
  }).join("");
 }
 async function deactivateEmployee(btn){
  const employeeId=btn.dataset.id||"",employeeName=btn.dataset.name||"พนักงาน";
  if(!employeeId)return;
- if(!confirm("ยืนยันปิดใช้งาน "+employeeName+" (รหัส "+employeeId+")? ข้อมูลทะเบียนรถเดิมจะยังถูกเก็บไว้ แต่พนักงานจะไม่สามารถยืนยันตัวตนเพื่อลงทะเบียนรถใหม่ได้"))return;
+ if(!confirm("ยืนยันลบพนักงาน "+employeeName+" (รหัส "+employeeId+")? ข้อมูลทะเบียนรถทั้งหมดของพนักงานคนนี้จะถูกลบถาวรและไม่สามารถกู้คืนได้"))return;
  btn.disabled=true;
  try{
   await callApi({action:"admin_deactivate_employee",employee_id:employeeId});
-  message("employeeAdminMsg","ปิดใช้งานพนักงาน "+employeeName+" เรียบร้อยแล้ว โดยเก็บประวัติทะเบียนรถเดิมไว้","ok");
+  message("employeeAdminMsg","ลบพนักงาน "+employeeName+"และประวัติทะเบียนรถทั้งหมดเรียบร้อยแล้ว","ok");
   await loadEmployeeRoster();
   await loadAdmin();
  }catch(e){message("employeeAdminMsg",e.message);btn.disabled=false;}
