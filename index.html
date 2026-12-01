@@ -134,7 +134,27 @@ body.monthly-pdf-export #monthlyReport{display:block!important;width:100%!import
 body.monthly-pdf-export .monthly-report{padding:0!important}
 body.monthly-pdf-export .monthly-table th,body.monthly-pdf-export .monthly-table td{overflow-wrap:normal!important;word-break:normal!important;line-break:loose!important}
 </style>
-</head><body><style>.portal-login-screen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0b1b2c,#1d4668)}.portal-login-card{width:min(100%,430px);background:#fff;border-radius:18px;padding:30px;box-shadow:0 22px 60px #0004;display:grid;gap:12px}.portal-login-mark{font-size:11px;font-weight:800;letter-spacing:2px;color:#1d4668}.portal-login-card h1{font-size:23px;margin:0;color:#10243a}.portal-login-card p{font-size:13px;line-height:1.6;color:#64748b;margin:0 0 5px}.portal-login-card label{font-size:12px;font-weight:700;color:#334155}.portal-login-card input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}.portal-login-card button{margin-top:5px}.portal-login-card button:disabled{opacity:.6;cursor:wait}#portalLoginStatus{min-height:20px;font-size:12px;color:#b45309;line-height:1.5}.portal-login-screen[hidden]{display:none!important}</style>
+<style>
+/* Hybrid one-screen Security dashboard */
+#home{padding:clamp(10px,1.5vw,22px)!important;max-width:none!important;overflow:hidden!important;display:flex;flex-direction:column}
+#reportPage{width:100%;max-width:1500px;margin:0 auto;flex:1;min-height:0;display:flex;flex-direction:column}
+#reportPage>.report-toolbar,#reportPage>#summaryLogin,#reportPage>#summarySession,#reportPage>#summaryCharts,#reportPage>#monthlyReport,#reportPage>.system-section,#reportPage>#summaryStatus,#reportPage>#patrolSignoff{display:none!important}
+.hybrid-dashboard{height:100%;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.1vh,14px);color:#172b3d}
+.hd-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(115deg,#10243a,#1d4668);color:white;padding:clamp(12px,1.5vw,20px);border-radius:13px}
+.hd-eyebrow{font-size:10px;letter-spacing:1.3px;color:#b7c9da;font-weight:800}.hd-header h1{font-size:clamp(17px,2vw,25px);margin:3px 0}.hd-sub{font-size:11px;color:#d5e1eb}
+.hd-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.hd-controls label{font-size:11px;color:#d5e1eb}.hd-controls input{min-width:130px;padding:8px;border:1px solid #ffffff55;border-radius:7px;background:#fff;color:#172b3d;font:inherit;font-size:12px}.hd-refresh{border:1px solid #ffffff66;border-radius:7px;background:#ffffff18;color:white;padding:8px 12px;font-weight:700;cursor:pointer}
+.hd-meta{display:flex;align-items:center;gap:7px;font-size:11px;color:#64748b;padding:0 3px}.hd-meta #hdLiveDot{width:8px;height:8px;border-radius:50%;background:#94a3b8}.hd-meta.live #hdLiveDot{background:#16a34a;box-shadow:0 0 0 3px #16a34a22}.hd-meta.error #hdLiveDot{background:#dc2626}.hd-updated{margin-left:auto;font-variant-numeric:tabular-nums}
+.hd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,1vw,14px);flex:1;min-height:0}
+.hd-card{background:#fff;border:1px solid #dce4ec;border-radius:12px;padding:clamp(11px,1.3vw,18px);display:flex;flex-direction:column;min-height:0;box-shadow:0 2px 8px #10243a08}
+.hd-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(10px,.9vw,12px);font-weight:800;color:#526579;letter-spacing:.3px}.hd-icon{font-size:9px;padding:4px 7px;border-radius:6px;background:#eef3f8;color:#47627c}
+.hd-value{font-size:clamp(27px,3.2vw,43px);font-weight:850;line-height:1.12;margin-top:clamp(8px,1.2vh,14px);font-variant-numeric:tabular-nums;color:#142b43}.hd-caption{font-size:11px;color:#718096;margin:4px 0 8px}
+.hd-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #edf1f5;font-size:clamp(10px,.9vw,12px);color:#64748b}.hd-bottom b{color:#263d53;font-size:clamp(11px,1vw,13px);font-variant-numeric:tabular-nums}.hd-good{color:#15803d!important}.hd-alert{color:#b45309!important}
+.hd-system-state{font-size:clamp(20px,2.3vw,30px);font-weight:850;color:#64748b;margin-top:clamp(12px,2vh,24px)}.hd-system-state.ok{color:#15803d}.hd-system-state.warn{color:#b45309}.hd-system-state.bad{color:#b91c1c}
+.hd-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#94a3b8;font-size:9px;padding:0 3px}
+@media(max-width:850px){#home{padding:9px!important}.hybrid-dashboard{gap:7px}.hd-header{padding:11px}.hd-grid{gap:7px}.hd-card{padding:10px}.hd-bottom{padding:4px 0}.hd-footer{font-size:8px}}
+@media(max-width:560px){.hd-header{align-items:flex-start;flex-direction:column}.hd-controls{width:100%}.hd-controls input{flex:1}.hd-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.hd-card-head{font-size:9px}.hd-icon{display:none}.hd-value{font-size:clamp(25px,8vw,36px)}.hd-caption{font-size:10px}.hd-bottom{font-size:9px}.hd-bottom b{font-size:10px}.hd-system-state{font-size:20px}.hd-footer span:last-child{display:none}}
+@media(max-height:620px) and (min-width:561px){.hd-header{padding:8px 12px}.hd-card{padding:9px}.hd-value{margin-top:5px}.hd-caption{margin:2px 0 4px}.hd-bottom{padding:3px 0}.hd-footer{font-size:8px}}
+</style></head><body><style>.portal-login-screen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0b1b2c,#1d4668)}.portal-login-card{width:min(100%,430px);background:#fff;border-radius:18px;padding:30px;box-shadow:0 22px 60px #0004;display:grid;gap:12px}.portal-login-mark{font-size:11px;font-weight:800;letter-spacing:2px;color:#1d4668}.portal-login-card h1{font-size:23px;margin:0;color:#10243a}.portal-login-card p{font-size:13px;line-height:1.6;color:#64748b;margin:0 0 5px}.portal-login-card label{font-size:12px;font-weight:700;color:#334155}.portal-login-card input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}.portal-login-card button{margin-top:5px}.portal-login-card button:disabled{opacity:.6;cursor:wait}#portalLoginStatus{min-height:20px;font-size:12px;color:#b45309;line-height:1.5}.portal-login-screen[hidden]{display:none!important}</style>
 <section id="portalLoginScreen" class="portal-login-screen"><form class="portal-login-card" onsubmit="event.preventDefault();summaryLoginNow()"><div class="portal-login-mark">SECURITY PORTAL</div><h1>เข้าสู่ระบบ Security Department</h1><p>ใช้ User ID และ Password ชุดเดียว เพื่อเข้าใช้งานระบบทั้งหมดผ่าน Portal</p><label for="portalUserId">User ID</label><input id="portalUserId" autocomplete="username" autocapitalize="characters" placeholder="เช่น ADMIN001 หรือ SEC002" required><label for="portalPassword">Password</label><input id="portalPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required><button id="portalLoginButton" class="open" type="submit">เข้าสู่ระบบ</button><div id="portalLoginStatus" role="status"></div></form></section><div class="app" id="portalApp" style="display:none"><aside class="side">
 <div class="brand"><b>HOTEL SECURITY</b><small>MANAGEMENT SYSTEM</small></div>
 <div class="navlabel">MAIN MENU</div>
@@ -152,6 +172,22 @@ body.monthly-pdf-export .monthly-table th,body.monthly-pdf-export .monthly-table
 </aside><main class="main">
 <section class="content" id="home">
 <section class="overview-report" id="reportPage">
+<section id="hybridDashboard" class="hybrid-dashboard">
+ <header class="hd-header">
+  <div><div class="hd-eyebrow">HOTEL SECURITY MANAGEMENT</div><h1>Security Daily Dashboard</h1><div class="hd-sub">ภาพรวมการปฏิบัติงานประจำวัน · ไม่แสดงข้อมูลส่วนบุคคล</div></div>
+  <div class="hd-controls"><label for="summaryDate">วันที่</label><input type="date" id="summaryDate"><button type="button" class="hd-refresh" onclick="loadDailySummary()">↻ อัปเดต</button></div>
+ </header>
+ <div class="hd-meta"><span id="hdLiveDot"></span><span id="hdLiveText">กำลังรอข้อมูล...</span><span class="hd-updated" id="hdUpdated">—</span></div>
+ <div class="hd-grid">
+  <article class="hd-card hd-patrol"><div class="hd-card-head"><span>⌖ SECURITY PATROL</span><span class="hd-icon">PATROL</span></div><div class="hd-value" id="hdPatrolChecks">—</div><div class="hd-caption">บันทึกการตรวจวันนี้</div><div class="hd-bottom"><span>จุดตรวจที่เปิดใช้งาน</span><b id="hdPatrolPoints">—</b></div><div class="hd-bottom"><span>รายการผิดปกติ / เข้าไม่ได้</span><b id="hdPatrolIssues">—</b></div></article>
+  <article class="hd-card hd-cctv"><div class="hd-card-head"><span>▣ CCTV OPERATIONS</span><span class="hd-icon">CCTV</span></div><div class="hd-value" id="hdCctvTotal">—</div><div class="hd-caption">กล้องที่ลงทะเบียน</div><div class="hd-bottom"><span>ปกติ</span><b class="hd-good" id="hdCctvWork">—</b></div><div class="hd-bottom"><span>ขัดข้อง / ยังไม่ตรวจ</span><b class="hd-alert" id="hdCctvIssues">—</b></div></article>
+  <article class="hd-card hd-incident"><div class="hd-card-head"><span>⚠ INCIDENT / LOGBOOK</span><span class="hd-icon">ALERT</span></div><div class="hd-value" id="hdIncidents">—</div><div class="hd-caption">เหตุการณ์ผิดปกติที่บันทึกวันนี้</div><div class="hd-bottom"><span>รายการแจ้งเพื่อทราบ</span><b id="hdInfo">—</b></div><div class="hd-bottom"><span>เหตุขัดข้อง CCTV ที่ยังเปิดอยู่</span><b id="hdCctvOpenIncidents">—</b></div></article>
+  <article class="hd-card hd-contractor"><div class="hd-card-head"><span>♙ CONTRACTOR</span><span class="hd-icon">TEAM</span></div><div class="hd-value" id="hdContractors">—</div><div class="hd-caption">รายการลงทะเบียนวันนี้</div><div class="hd-bottom"><span>จำนวนทีมงานรวม</span><b id="hdTeamMembers">—</b></div><div class="hd-bottom"><span>ยังอยู่ในพื้นที่</span><b id="hdOnSite">—</b></div></article>
+  <article class="hd-card hd-permit"><div class="hd-card-head"><span>▤ WORK PERMIT</span><span class="hd-icon">PERMIT</span></div><div class="hd-value" id="hdPermits">—</div><div class="hd-caption">ใบอนุญาตที่ยื่นวันนี้</div><div class="hd-bottom"><span>รอดำเนินการ</span><b class="hd-alert" id="hdPendingPermits">—</b></div><div class="hd-bottom"><span>อนุมัติแล้ว</span><b class="hd-good" id="hdApprovedPermits">—</b></div></article>
+  <article class="hd-card hd-system"><div class="hd-card-head"><span>◉ SYSTEM STATUS</span><span class="hd-icon">LIVE</span></div><div class="hd-system-state" id="hdSystemState">กำลังเชื่อมต่อ</div><div class="hd-caption">สถานะการดึงข้อมูลจากระบบหลัก</div><div class="hd-bottom"><span>อัปเดตอัตโนมัติ</span><b>ทุก 15 วินาที</b></div><div class="hd-bottom"><span>แหล่งข้อมูล</span><b>5 ระบบ</b></div></article>
+ </div>
+ <footer class="hd-footer"><span>SECURITY DEPARTMENT · INTERNAL OVERVIEW</span><span>แสดงเฉพาะจำนวนและสถานะ ไม่แสดงชื่อ–นามสกุล</span></footer>
+</section>
 <div class="summary-heading"><div class="summary-brand"><img src="./1795254077344.jpg" alt="Khao Chi Chan Pattaya logo"><h1 id="summaryTitle">Security Reports</h1></div><div class="summary-date-area"><label for="summaryDate" class="summary-date-label" id="summaryDateLabel">วันที่อ้างอิง</label><input type="date" id="summaryDate"><span id="summaryDatePrint" class="summary-date-print"></span></div></div>
 <div class="report-toolbar period-toolbar"><strong>ประเภทรายงาน</strong><button class="open period-btn active" data-period="daily" onclick="setReportPeriod('daily')">Daily</button><button class="open period-btn" data-period="weekly" onclick="setReportPeriod('weekly')">Weekly</button><button class="open period-btn" data-period="monthly" onclick="setReportPeriod('monthly')">Monthly</button><span id="periodRange" style="font-size:12px;color:#64748b"></span></div>
 <div class="report-toolbar"><button class="open" onclick="loadDailySummary()">อัปเดตข้อมูลล่าสุด</button><button class="open" id="summaryPdfBtn" onclick="exportSummaryPdf()" disabled>Export PDF</button><button class="open" id="monthlyPdfBtn" onclick="exportMonthlySummaryPdf()" style="display:none" disabled>ดาวน์โหลด PDF รายเดือน</button><button class="open" id="summaryCsvBtn" onclick="exportSummaryCsv()" disabled>Export Excel (CSV)</button></div>
@@ -504,6 +540,28 @@ async function loadCctvSummary(date){
   return {total:cameras.length,work,noWork,obstruct,unchecked,latestTime:latest,problems,periods,incidents};
  }catch(error){badge.textContent="โหลดไม่สำเร็จ";badge.className="state-pill state-warn";const msg="โหลดข้อมูล CCTV ไม่สำเร็จ: "+esc(error.message||error);document.getElementById("cctvProblemRows").innerHTML='<tr><td colspan="6">'+msg+'</td></tr>';document.getElementById("cctvRecordingRows").innerHTML='<tr><td colspan="5">'+msg+'</td></tr>';document.getElementById("cctvIncidentRows").innerHTML='<tr><td colspan="6">'+msg+'</td></tr>';return {total:0,work:0,noWork:0,obstruct:0,unchecked:0,latestTime:null,problems:[],periods:[],incidents:[],error:String(error.message||error)};}
 }
+function renderHybridDashboard(summary,cctv,logbook){
+ const $=id=>document.getElementById(id),num=v=>Number(v)||0;
+ const set=(id,v)=>{const el=$(id);if(el)el.textContent=String(v)};
+ const pendingKeys=["draft","submitted","under_review","revision_requested","pending","security","safety","engineering","area_owner"];
+ const statuses=summary.workPermit?.statuses||{};
+ const pending=Object.entries(statuses).reduce((n,[k,v])=>n+(pendingKeys.includes(String(k).toLowerCase())?num(v):0),0);
+ const approved=num(statuses.approved);
+ set("hdPatrolChecks",num(summary.patrol?.recordedChecks));
+ set("hdPatrolPoints",num(summary.patrol?.activePoints));
+ set("hdPatrolIssues",num(summary.patrol?.abnormal)+num(summary.patrol?.inaccessible));
+ set("hdCctvTotal",num(cctv?.total));set("hdCctvWork",num(cctv?.work));
+ set("hdCctvIssues",num(cctv?.noWork)+num(cctv?.obstruct)+num(cctv?.unchecked));
+ set("hdIncidents",num(logbook?.incident));set("hdInfo",num(logbook?.info));
+ set("hdCctvOpenIncidents",(cctv?.incidents||[]).filter(x=>!x.end_at).length);
+ set("hdContractors",num(summary.contractor?.entries));set("hdTeamMembers",num(summary.contractor?.teamMembers));set("hdOnSite",num(summary.contractor?.stillOnSite));
+ set("hdPermits",num(summary.workPermit?.total));set("hdPendingPermits",pending);set("hdApprovedPermits",approved);
+ const errors=[cctv?.error].filter(Boolean);
+ const state=$("hdSystemState"),meta=$("hybridDashboard")?.querySelector(".hd-meta");
+ if(state){state.textContent=errors.length?"ตรวจสอบการเชื่อมต่อ":"ALL SYSTEMS CONNECTED";state.className="hd-system-state "+(errors.length?"warn":"ok")}
+ if(meta){meta.className="hd-meta "+(errors.length?"error":"live");$("hdLiveText").textContent=errors.length?"ข้อมูลบางส่วนโหลดไม่สำเร็จ":"LIVE · เชื่อมต่อข้อมูลล่าสุดแล้ว"}
+ const updated=$("hdUpdated");if(updated)updated.textContent="อัปเดต "+new Date().toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
 async function loadDailySummary(silent=false){
  if(reportPeriod==="monthly")return loadMonthlySummary(silent);if(reportPeriod==="weekly")return loadPeriodSummary(silent);
  const requestVersion=++summaryLoadVersion;
@@ -577,6 +635,7 @@ async function loadDailySummary(silent=false){
   const cctv=await loadCctvSummary(d);
   if(requestVersion!==summaryLoadVersion)return;
   summaryPayload.cctv=cctv;
+  renderHybridDashboard(result,cctv,summaryPayload.logbook);
   renderSummaryCharts([
    {label:"Contractor",value:Number(result.contractor.entries)||0},
    {label:"Work Permit",value:Number(result.workPermit.total)||0},
@@ -587,7 +646,7 @@ async function loadDailySummary(silent=false){
 
   document.getElementById("summaryPdfBtn").disabled=false;document.getElementById("summaryCsvBtn").disabled=false;
   status.textContent="ข้อมูลวันที่ "+d+" · อัปเดต "+new Date(result.generatedAt).toLocaleString("th-TH",{timeZone:"Asia/Bangkok"})+" · แหล่งข้อมูลจริงจาก 5 ระบบ";
- }catch(err){if(requestVersion!==summaryLoadVersion)return;summaryPayload=null;document.getElementById("summaryPdfBtn").disabled=true;document.getElementById("summaryCsvBtn").disabled=true;status.textContent="โหลดข้อมูลไม่สำเร็จ: "+err.message+" (ตรวจสอบการ Deploy Function และ Secrets ใน Supabase)";}
+ }catch(err){if(requestVersion!==summaryLoadVersion)return;summaryPayload=null;document.getElementById("summaryPdfBtn").disabled=true;document.getElementById("summaryCsvBtn").disabled=true;status.textContent="โหลดข้อมูลไม่สำเร็จ: "+err.message+" (ตรวจสอบการ Deploy Function และ Secrets ใน Supabase)";const meta=document.querySelector("#hybridDashboard .hd-meta");if(meta){meta.className="hd-meta error";document.getElementById("hdLiveText").textContent="ไม่สามารถโหลดข้อมูลได้";}const state=document.getElementById("hdSystemState");if(state){state.textContent="CONNECTION ERROR";state.className="hd-system-state bad";}}
 }
 
 function monthlyAreaNames(value){
