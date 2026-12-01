@@ -9,7 +9,14 @@
 <div class="field"><label for="vtype">ประเภทรถ *</label><select id="vtype"><option value="">เลือกประเภทรถ</option><option value="รถยนต์">รถยนต์</option><option value="รถจักรยานยนต์">รถจักรยานยนต์</option></select></div>
 <div class="field"><label for="plate">หมายเลขทะเบียน *</label><input id="plate" placeholder="เช่น กข 1234" autocomplete="off"></div>
 </div><div class="actions"><button id="submitBtn" onclick="submitVehicle()">บันทึกข้อมูลรถ</button><button class="secondary" onclick="resetForm()">ยกเลิก</button></div><div class="msg" id="submitMsg"></div><div class="hint">ข้อมูลจะถูกบันทึกเป็นทะเบียนรถพนักงาน เพื่อให้ Security ใช้ตรวจสอบและอ้างอิง</div></section>
-<section class="panel hidden" id="securitySection"><div class="toolbar"><button class="secondary" id="adminToggleBtn" onclick="toggleAdminPanel()">แสดงรายการทะเบียนรถทั้งหมด</button><button class="secondary hidden" id="refreshBtn" onclick="loadAdmin()">รีเฟรชรายการ</button><button class="hidden" id="exportBtn" onclick="exportVehicles()">ส่งออก Excel (.xlsx)</button></div><div class="hint" id="adminHint">สำหรับเจ้าหน้าที่ Security ที่เข้าสู่ระบบ Security Portal</div><div id="adminPanel" class="hidden"><h2>สรุปการลงทะเบียนแยกตามแผนก</h2><div class="hint">นับจำนวนพนักงานจากรายชื่อ ไม่ได้นับจำนวนรถ · ลงทะเบียนแล้ว / จำนวนพนักงานทั้งหมด</div><div id="departmentSummary" class="dept-summary"><div class="dept-card">กำลังโหลด...</div></div><h2>ทะเบียนข้อมูลรถพนักงาน</h2><div class="field" style="margin:10px 0 12px"><label for="vehicleSearch">ค้นหาทะเบียนรถ / ชื่อพนักงาน / รหัสพนักงาน</label><input id="vehicleSearch" type="search" placeholder="พิมพ์เลขทะเบียน เช่น กข 1234 หรือชื่อพนักงาน" autocomplete="off" oninput="renderVehicleRows()"><div class="hint" id="vehicleSearchCount">แสดงรายการทั้งหมด</div></div><div class="msg" id="adminMsg"></div><div class="tablewrap"><table><thead><tr><th>พนักงาน</th><th>ข้อมูลรถ</th><th>วันที่บันทึก</th><th>จัดการ</th></tr></thead><tbody id="adminRows"><tr><td colspan="4">ยังไม่ได้โหลดข้อมูล</td></tr></tbody></table></div></div></section>
+<section class="panel hidden" id="securitySection">
+<div class="toolbar"><button class="secondary" id="adminToggleBtn" onclick="toggleAdminPanel()">แสดงตารางทะเบียนรถทั้งหมด</button><button class="secondary hidden" id="refreshBtn" onclick="loadAdmin()">รีเฟรชรายการ</button><button class="hidden" id="exportBtn" onclick="exportVehicles()">ส่งออก Excel (.xlsx)</button><button class="secondary hidden" id="employeeAdminToggleBtn" onclick="toggleEmployeeAdmin()">จัดการข้อมูลพนักงาน</button></div>
+<div class="hint" id="adminHint">สำหรับเจ้าหน้าที่ Security ที่เข้าสู่ระบบ Security Portal</div>
+<div id="adminPanel"><h2>สรุปการลงทะเบียนแยกตามแผนก</h2><div class="hint">นับจำนวนพนักงานจากรายชื่อ ไม่ได้นับจำนวนรถ · ลงทะเบียนแล้ว / จำนวนพนักงานทั้งหมด</div><div id="departmentSummary" class="dept-summary"><div class="dept-card">กำลังโหลด...</div></div>
+<div id="vehicleTablePanel" class="hidden"><h2>ทะเบียนข้อมูลรถพนักงาน</h2><div class="field" style="margin:10px 0 12px"><label for="vehicleSearch">ค้นหาทะเบียนรถ / ชื่อพนักงาน / รหัสพนักงาน</label><input id="vehicleSearch" type="search" placeholder="พิมพ์เลขทะเบียน เช่น กข 1234 หรือชื่อพนักงาน" autocomplete="off" oninput="renderVehicleRows()"><div class="hint" id="vehicleSearchCount">แสดงรายการทั้งหมด</div></div><div class="msg" id="adminMsg"></div><div class="tablewrap"><table><thead><tr><th>พนักงาน</th><th>ข้อมูลรถ</th><th>วันที่บันทึก</th><th>จัดการ</th></tr></thead><tbody id="adminRows"><tr><td colspan="4">ยังไม่ได้โหลดข้อมูล</td></tr></tbody></table></div></div>
+</div>
+<div id="employeeAdminPanel" class="panel hidden"><h2>จัดการข้อมูลพนักงาน</h2><div class="hint">เพิ่มหรือแก้ไขข้อมูลพนักงานในทะเบียนกลาง เมื่อเพิ่มพนักงานใหม่แล้ว พนักงานสามารถเข้าเว็บไซต์ส่วน Employee Vehicle Registration เพื่อยืนยันตัวตนและลงทะเบียนรถได้ทันที</div><div class="grid"><div class="field"><label for="employeeAdminId">รหัสพนักงาน *</label><input id="employeeAdminId" maxlength="30" placeholder="เช่น 9001" autocomplete="off"></div><div class="field"><label for="employeeAdminName">ชื่อ–นามสกุลภาษาไทย *</label><input id="employeeAdminName" maxlength="160" placeholder="กรอกชื่อ–นามสกุลภาษาไทย"></div><div class="field full"><label for="employeeAdminDepartment">แผนก *</label><select id="employeeAdminDepartment"><option value="">เลือกแผนก</option><option>Accounting</option><option>Culinary Kitchen</option><option>Engineering</option><option>Executive Crew</option><option>Food and Beverage</option><option>Front Office</option><option>Housekeeping</option><option>Human Resources</option><option>Sales/Marketing/Revenue</option></select></div></div><div class="actions"><button id="employeeAdminSaveBtn" onclick="saveEmployee()">บันทึกข้อมูลพนักงาน</button><button class="secondary" onclick="resetEmployeeForm()">ล้างแบบฟอร์ม</button><button class="secondary" onclick="loadEmployeeRoster()">รีเฟรชรายชื่อพนักงาน</button></div><div class="msg" id="employeeAdminMsg"></div><h2 style="margin-top:20px">รายชื่อพนักงานในทะเบียนกลาง</h2><div class="tablewrap"><table><thead><tr><th>รหัสพนักงาน</th><th>ชื่อ–นามสกุล</th><th>แผนก</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="employeeRosterRows"><tr><td colspan="5">กำลังโหลด...</td></tr></tbody></table></div></div>
+</section>
 </main>
 <script>
 const SB_URL="https://nldoneixnuapuzpeeznl.supabase.co";
@@ -19,7 +26,7 @@ const API=SB_URL+"/functions/v1/employee-vehicle-registration";
 let verified=null;
 const $=id=>document.getElementById(id);
 const isSecurityView=new URLSearchParams(location.search).get("view")==="security";
-if(isSecurityView){$("verifyPanel").remove();$("vehiclePanel").remove();$("securitySection").classList.remove("hidden");$("adminPanel").classList.add("hidden");$("adminToggleBtn").textContent="แสดงรายการทะเบียนรถทั้งหมด";$("refreshBtn").classList.add("hidden");$("exportBtn").classList.add("hidden");}else{$("securitySection").remove();}
+if(isSecurityView){$("verifyPanel").remove();$("vehiclePanel").remove();$("securitySection").classList.remove("hidden");$("adminPanel").classList.remove("hidden");$("vehicleTablePanel").classList.add("hidden");$("adminToggleBtn").textContent="แสดงตารางทะเบียนรถทั้งหมด";$("refreshBtn").classList.add("hidden");$("exportBtn").classList.add("hidden");}else{$("securitySection").remove();}
 async function editVehicle(btn){
   const id=btn.dataset.id,currentType=btn.dataset.type,currentPlate=btn.dataset.plate;
   const type=prompt("ประเภทรถ: พิมพ์ รถยนต์ หรือ รถจักรยานยนต์",currentType);
@@ -30,6 +37,7 @@ async function editVehicle(btn){
   catch(e){message("adminMsg",e.message)}
 }
 let vehicleRows=[];
+let employeeRosterRows=[];
 function sortVehicleRows(rows){return rows.sort((a,b)=>String(a.employee_id).localeCompare(String(b.employee_id),"en",{numeric:true,sensitivity:"base"})||String(a.vehicle_type).localeCompare(String(b.vehicle_type),"th")||String(a.license_plate).localeCompare(String(b.license_plate),"th"));}
 function exportVehicles(){
   if(!vehicleRows.length){message("adminMsg","ไม่มีข้อมูลสำหรับส่งออก");return;}
@@ -63,9 +71,9 @@ async function submitVehicle(){if(!verified)return;const b=$("submitBtn");b.disa
 function resetForm(){verified=null;$("vehiclePanel").classList.add("hidden");$("verifyMsg").className="msg";$("submitMsg").className="msg";$("empid").value="";$("nameth").value="";$("vtype").value="";["plate"].forEach(id=>$(id).value="");$("submitBtn").disabled=false;$("verifyPanel").scrollIntoView({behavior:"smooth"})}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function toggleAdminPanel(){
- const panel=$("adminPanel"),button=$("adminToggleBtn"),opening=panel.classList.contains("hidden");
- if(opening){panel.classList.remove("hidden");button.textContent="ซ่อนรายการทะเบียนรถทั้งหมด";$("refreshBtn").classList.remove("hidden");await loadAdmin();}
- else{panel.classList.add("hidden");button.textContent="แสดงรายการทะเบียนรถทั้งหมด";$("refreshBtn").classList.add("hidden");$("exportBtn").classList.add("hidden");}
+ const panel=$("vehicleTablePanel"),button=$("adminToggleBtn"),opening=panel.classList.contains("hidden");
+ if(opening){panel.classList.remove("hidden");button.textContent="ซ่อนตารางทะเบียนรถทั้งหมด";$("refreshBtn").classList.remove("hidden");$("exportBtn").classList.remove("hidden");await loadAdmin();}
+ else{panel.classList.add("hidden");button.textContent="แสดงตารางทะเบียนรถทั้งหมด";$("refreshBtn").classList.add("hidden");$("exportBtn").classList.add("hidden");}
 }
 function renderDepartmentSummary(items){const box=$("departmentSummary");if(!box)return;const short={"Human Resources":"HR","Engineering":"EN","Front Office":"FO","Housekeeping":"HK","Food and Beverage":"F&B","Culinary Kitchen":"CK","Accounting":"ACC","Executive Crew":"EX","Sales/Marketing/Revenue":"SMR"};if(!items.length){box.innerHTML="<div class='dept-card'>ไม่พบรายชื่อพนักงาน</div>";return;}box.innerHTML=items.map(x=>{const total=Number(x.total)||0,registered=Number(x.registered)||0,pct=total?Math.round(registered/total*100):0;return "<div class='dept-card'><span>"+esc(short[x.department]||x.department)+" · "+esc(x.department)+"</span><strong>"+registered+" / "+total+"</strong><span>ลงทะเบียนแล้ว "+pct+"%</span><div class='dept-progress'><i style='width:"+pct+"%'></i></div></div>"}).join("");}
 function normalizeVehicleSearch(value){return String(value??"").toLocaleUpperCase("th").replace(/[\\s\\-_.]/g,"");}
@@ -91,9 +99,63 @@ async function loadAdmin(){
   $("adminHint").textContent="เจ้าหน้าที่: "+(result.reviewer||"Security");
   vehicleRows=sortVehicleRows(result.registrations||[]);
   renderDepartmentSummary(result.departmentSummary||[]);
-  $("exportBtn").classList.remove("hidden");
+  if(result.isAdmin){$("employeeAdminToggleBtn").classList.remove("hidden");}
+  else{$("employeeAdminToggleBtn").classList.add("hidden");$("employeeAdminPanel").classList.add("hidden");}
+  if(!$("vehicleTablePanel").classList.contains("hidden"))$("exportBtn").classList.remove("hidden");
   renderVehicleRows();
  }catch(e){tbody.innerHTML="<tr><td colspan='4'>"+esc(e.message)+"</td></tr>";message("adminMsg",e.message)}
 }
 
+async function toggleEmployeeAdmin(){
+ const panel=$("employeeAdminPanel"),opening=panel.classList.contains("hidden");
+ if(opening){panel.classList.remove("hidden");await loadEmployeeRoster();}
+ else{panel.classList.add("hidden");}
+}
+async function loadEmployeeRoster(){
+ const tbody=$("employeeRosterRows");
+ tbody.innerHTML="<tr><td colspan='5'>กำลังโหลด...</td></tr>";
+ try{
+  const result=await callApi({action:"admin_roster_list"});
+  employeeRosterRows=result.employees||[];
+  renderEmployeeRosterRows();
+ }catch(e){tbody.innerHTML="<tr><td colspan='5'>"+esc(e.message)+"</td></tr>";message("employeeAdminMsg",e.message);}
+}
+function renderEmployeeRosterRows(){
+ const tbody=$("employeeRosterRows");
+ if(!employeeRosterRows.length){tbody.innerHTML="<tr><td colspan='5'>ไม่พบข้อมูลพนักงาน</td></tr>";return;}
+ tbody.innerHTML=employeeRosterRows.map(x=>{
+  const status=x.roster_status==="active"?"ใช้งาน":x.roster_status==="inactive"?"ไม่ใช้งาน":"รอยืนยันข้อมูล";
+  return "<tr><td>"+esc(x.employee_id)+"</td><td>"+esc(x.name_th)+"</td><td>"+esc(x.department||"-")+"</td><td>"+status+"</td><td><button class='secondary' onclick='editEmployee(this)' data-id='"+esc(x.employee_id)+"' data-name='"+esc(x.name_th)+"' data-dept='"+esc(x.department||"")+"'>แก้ไข</button></td></tr>";
+ }).join("");
+}
+function editEmployee(btn){
+ $("employeeAdminId").value=btn.dataset.id||"";
+ $("employeeAdminId").disabled=true;
+ $("employeeAdminName").value=btn.dataset.name||"";
+ $("employeeAdminDepartment").value=btn.dataset.dept||"";
+ $("employeeAdminSaveBtn").textContent="อัปเดตข้อมูลพนักงาน";
+ $("employeeAdminName").focus();
+}
+function resetEmployeeForm(){
+ $("employeeAdminId").value="";
+ $("employeeAdminId").disabled=false;
+ $("employeeAdminName").value="";
+ $("employeeAdminDepartment").value="";
+ $("employeeAdminSaveBtn").textContent="บันทึกข้อมูลพนักงาน";
+}
+async function saveEmployee(){
+ const employee_id=$("employeeAdminId").value.trim(),name_th=$("employeeAdminName").value.trim(),department=$("employeeAdminDepartment").value;
+ if(!employee_id||!name_th||!department){message("employeeAdminMsg","กรุณากรอกรหัสพนักงาน ชื่อ–นามสกุล และแผนกให้ครบ");return;}
+ const btn=$("employeeAdminSaveBtn");btn.disabled=true;
+ try{
+  const result=await callApi({action:"admin_save_employee",employee_id,name_th,department});
+  message("employeeAdminMsg",result.created?"เพิ่มข้อมูลพนักงานเรียบร้อยแล้ว พนักงานสามารถลงทะเบียนรถผ่านหน้า Employee ได้":"อัปเดตข้อมูลพนักงานเรียบร้อยแล้ว","ok");
+  resetEmployeeForm();
+  await loadEmployeeRoster();
+  await loadAdmin();
+ }catch(e){message("employeeAdminMsg",e.message);}
+ finally{btn.disabled=false;}
+}
+
+if(isSecurityView)loadAdmin();
 </script></body></html>
