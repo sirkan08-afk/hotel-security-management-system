@@ -149,7 +149,7 @@ body.monthly-pdf-export .monthly-table th,body.monthly-pdf-export .monthly-table
 .hd-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:clamp(10px,.9vw,12px);font-weight:800;color:#526579;letter-spacing:.3px}.hd-icon{font-size:9px;padding:4px 7px;border-radius:6px;background:#eef3f8;color:#47627c}
 .hd-value{font-size:clamp(27px,3.2vw,43px);font-weight:850;line-height:1.12;margin-top:clamp(8px,1.2vh,14px);font-variant-numeric:tabular-nums;color:#142b43}.hd-caption{font-size:11px;color:#718096;margin:4px 0 8px}
 .hd-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #edf1f5;font-size:clamp(10px,.9vw,12px);color:#64748b}.hd-bottom b{color:#263d53;font-size:clamp(11px,1vw,13px);font-variant-numeric:tabular-nums}.hd-good{color:#15803d!important}.hd-alert{color:#b45309!important}
-.hd-system-state{font-size:clamp(20px,2.3vw,30px);font-weight:850;color:#64748b;margin-top:clamp(12px,2vh,24px)}.hd-system-state.ok{color:#15803d}.hd-system-state.warn{color:#b45309}.hd-system-state.bad{color:#b91c1c}
+.hd-round-list{display:flex;flex-direction:column;gap:5px;margin-top:10px;min-height:0;overflow:auto}.hd-round-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px 8px;border:1px solid #e7edf3;border-radius:7px;background:#f8fafc;font-size:clamp(10px,.85vw,12px);color:#334155}.hd-round-row>span{min-width:0;font-weight:750}.hd-round-row small{display:block;margin-top:3px;font-size:clamp(8px,.72vw,10px);font-weight:500;color:#718096;white-space:normal}.hd-round-row b{flex:0 0 auto;font-size:clamp(11px,1vw,13px);color:#142b43;font-variant-numeric:tabular-nums}.hd-round-empty{padding:10px 4px;color:#718096;font-size:11px}.hd-system-state{font-size:clamp(20px,2.3vw,30px);font-weight:850;color:#64748b;margin-top:clamp(12px,2vh,24px)}.hd-system-state.ok{color:#15803d}.hd-system-state.warn{color:#b45309}.hd-system-state.bad{color:#b91c1c}
 .hd-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#94a3b8;font-size:9px;padding:0 3px}
 @media(max-width:850px){#home{padding:9px!important}.hybrid-dashboard{gap:7px}.hd-header{padding:11px}.hd-grid{gap:7px}.hd-card{padding:10px}.hd-bottom{padding:4px 0}.hd-footer{font-size:8px}}
 @media(max-width:560px){.hd-header{align-items:flex-start;flex-direction:column}.hd-controls{width:100%}.hd-controls input{flex:1}.hd-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}.hd-card-head{font-size:9px}.hd-icon{display:none}.hd-value{font-size:clamp(25px,8vw,36px)}.hd-caption{font-size:10px}.hd-bottom{font-size:9px}.hd-bottom b{font-size:10px}.hd-system-state{font-size:20px}.hd-footer span:last-child{display:none}}
@@ -179,7 +179,7 @@ body.monthly-pdf-export .monthly-table th,body.monthly-pdf-export .monthly-table
  </header>
  <div class="hd-meta"><span id="hdLiveDot"></span><span id="hdLiveText">กำลังรอข้อมูล...</span><span class="hd-updated" id="hdUpdated">—</span></div>
  <div class="hd-grid">
-  <article class="hd-card hd-patrol"><div class="hd-card-head"><span>⌖ SECURITY PATROL</span><span class="hd-icon">PATROL</span></div><div class="hd-value" id="hdPatrolChecks">—</div><div class="hd-caption">บันทึกการตรวจวันนี้</div><div class="hd-bottom"><span>จุดตรวจที่เปิดใช้งาน</span><b id="hdPatrolPoints">—</b></div><div class="hd-bottom"><span>รายการผิดปกติ / เข้าไม่ได้</span><b id="hdPatrolIssues">—</b></div></article>
+  <article class="hd-card hd-patrol"><div class="hd-card-head"><span>⌖ SECURITY PATROL</span><span class="hd-icon">BY ROUND</span></div><div class="hd-round-list" id="hdPatrolRounds"><div class="hd-round-row"><span>รอข้อมูลรอบตรวจ</span><b>—</b></div></div></article>
   <article class="hd-card hd-cctv"><div class="hd-card-head"><span>▣ CCTV OPERATIONS</span><span class="hd-icon">CCTV</span></div><div class="hd-value" id="hdCctvTotal">—</div><div class="hd-caption">กล้องที่ลงทะเบียน</div><div class="hd-bottom"><span>ปกติ</span><b class="hd-good" id="hdCctvWork">—</b></div><div class="hd-bottom"><span>ขัดข้อง / ยังไม่ตรวจ</span><b class="hd-alert" id="hdCctvIssues">—</b></div></article>
   <article class="hd-card hd-incident"><div class="hd-card-head"><span>⚠ INCIDENT / LOGBOOK</span><span class="hd-icon">ALERT</span></div><div class="hd-value" id="hdIncidents">—</div><div class="hd-caption">เหตุการณ์ผิดปกติที่บันทึกวันนี้</div><div class="hd-bottom"><span>รายการแจ้งเพื่อทราบ</span><b id="hdInfo">—</b></div><div class="hd-bottom"><span>เหตุขัดข้อง CCTV ที่ยังเปิดอยู่</span><b id="hdCctvOpenIncidents">—</b></div></article>
   <article class="hd-card hd-contractor"><div class="hd-card-head"><span>♙ CONTRACTOR</span><span class="hd-icon">TEAM</span></div><div class="hd-value" id="hdContractors">—</div><div class="hd-caption">รายการลงทะเบียนวันนี้</div><div class="hd-bottom"><span>จำนวนทีมงานรวม</span><b id="hdTeamMembers">—</b></div><div class="hd-bottom"><span>ยังอยู่ในพื้นที่</span><b id="hdOnSite">—</b></div></article>
@@ -547,9 +547,17 @@ function renderHybridDashboard(summary,cctv,logbook){
  const statuses=summary.workPermit?.statuses||{};
  const pending=Object.entries(statuses).reduce((n,[k,v])=>n+(pendingKeys.includes(String(k).toLowerCase())?num(v):0),0);
  const approved=num(statuses.approved);
- set("hdPatrolChecks",num(summary.patrol?.recordedChecks));
- set("hdPatrolPoints",num(summary.patrol?.activePoints));
- set("hdPatrolIssues",num(summary.patrol?.abnormal)+num(summary.patrol?.inaccessible));
+ const patrolRounds=(summary.patrol?.rounds||[]).slice().sort((a,b)=>String(a.roundTime).localeCompare(String(b.roundTime)));
+ const roundHost=$("hdPatrolRounds");
+ if(roundHost){
+  const rows=patrolRounds.filter(r=>(r.entries||[]).length>0);
+  roundHost.innerHTML=rows.length?rows.map(r=>{
+   const time=String(r.roundTime||"").slice(0,5)||"-";
+   const total=(r.entries||[]).length;
+   const abnormal=num(r.abnormal),inaccessible=num(r.inaccessible),normal=num(r.normal);
+   return '<div class="hd-round-row"><span>รอบ '+time+' น. <small>ปกติ '+normal+' · ผิดปกติ '+abnormal+' · เข้าไม่ได้ '+inaccessible+'</small></span><b>'+total+'/'+num(summary.patrol?.activePoints)+'</b></div>';
+  }).join(""):'<div class="hd-round-empty">ยังไม่มีผลตรวจในวันที่เลือก</div>';
+ }
  set("hdCctvTotal",num(cctv?.total));set("hdCctvWork",num(cctv?.work));
  set("hdCctvIssues",num(cctv?.noWork)+num(cctv?.obstruct)+num(cctv?.unchecked));
  set("hdIncidents",num(logbook?.incident));set("hdInfo",num(logbook?.info));
