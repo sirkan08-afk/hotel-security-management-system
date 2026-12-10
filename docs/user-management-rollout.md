@@ -4,7 +4,7 @@
 - Isolated implementation on `feature/user-management`.
 - Portal login remains Supabase Auth in project `nldoneixnuapuzpeeznl`.
 - Contractor Registration uses a separate Supabase project and its Auth flow is not modified.
-- Edge Function `portal-user-management` is deployed and ACTIVE (version 1); the revised UI remains on this branch and is not live on production `main`.
+- Edge Function `portal-user-management` is deployed and ACTIVE (version 2); the revised UI remains on this branch and is not live on production `main`.
 
 ## Account model
 - New Portal usernames create Auth emails as `<username>@patrol.com`.
