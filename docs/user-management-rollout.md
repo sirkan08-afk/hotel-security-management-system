@@ -26,7 +26,7 @@ Creating a Portal account does not create an account in the separate Contractor 
 ## Verification
 - Database schema checked: `patrol_profiles.employee_code` is UNIQUE; profile role values are `admin` / `guard`; `user_roles` supports `ADMIN` / `SECURITY`.
 - Existing records were reviewed in aggregate; no existing user records were changed.
-- A live authenticated Admin session is required to test list/create/edit/password/disable/enable end-to-end. These privileged actions have not been claimed as passed.
+- A live authenticated Admin session is required to test list/create/edit/password/disable/enable end-to-end. These privileged actions have not been claimed as passed. The browser scripts passed JavaScript syntax compilation, and the Edge Function deployed successfully as version 2.
 
 ## Before production
 1. Test all Admin actions with an authenticated Admin account.
