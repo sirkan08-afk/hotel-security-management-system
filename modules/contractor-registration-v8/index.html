@@ -18,6 +18,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Sarabun', sans-serif; }
+    
+        .photo-thumb{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;cursor:zoom-in}
+        .photo-preview-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:10000;display:none;align-items:center;justify-content:center;padding:20px}
+        .photo-preview-backdrop.open{display:flex}
+        .photo-preview-backdrop img{max-width:95vw;max-height:85vh;object-fit:contain;background:white;border-radius:8px}
+        .photo-preview-close{position:absolute;top:16px;right:20px;background:white;color:#0f172a;border-radius:999px;padding:8px 14px;font-size:14px}
     </style>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -145,6 +151,7 @@
                             <th class="p-2">ชื่อ - สกุล</th>
                             <th class="p-2">บริษัท / สถานที่</th>
                             <th class="p-2">ทะเบียนรถ</th>
+                            <th class="p-2">รูปบัตร / รถ</th>
                             <th class="p-2">จัดการ</th>
                         </tr>
                     </thead>
@@ -156,6 +163,11 @@
         </div>
     </main>
 
+    
+    <div id="photoPreviewModal" class="photo-preview-backdrop" role="dialog" aria-modal="true" aria-label="ตัวอย่างรูปภาพ" onclick="if(event.target===this)this.classList.remove('open')">
+      <button type="button" class="photo-preview-close" onclick="document.getElementById('photoPreviewModal').classList.remove('open')">ปิด ✕</button>
+      <img id="photoPreviewImage" alt="ภาพขยาย">
+    </div>
     <footer class="bg-slate-800 text-white text-center py-3 text-xs mt-auto">
         &copy; 2026 Hotel Security Department - Global Cloud Synchronized
     </footer>
@@ -421,8 +433,9 @@
         document.getElementById('statTotal').textContent=total;
         document.getElementById('statCompany').textContent=new Set(rows.map(x=>x.companyName)).size;
         const tbody=document.getElementById('reportTableBody');
-        if(!rows.length){tbody.innerHTML='<tr><td colspan="5" class="text-center p-4 text-slate-400">ไม่พบข้อมูลในวันที่เลือก</td></tr>';return;}
-        tbody.innerHTML=rows.map(x=>'<tr class="border-b"><td class="p-2">เข้า: '+escapeHtml(x.timeIn)+'<br>ออก: '+(x.timeOut?escapeHtml(x.timeOut):'<span class="text-amber-600">กำลังปฏิบัติงาน</span>')+'</td><td class="p-2">'+escapeHtml(x.fullName)+'<br><span class="text-slate-400">เลขท้าย: '+escapeHtml(x.idNumber)+'</span></td><td class="p-2">'+escapeHtml(x.companyName)+'<br>สถานที่: '+escapeHtml(x.workLocation)+'<br>ทีมงาน: '+escapeHtml(x.teamSize)+' คน</td><td class="p-2">'+escapeHtml(x.carPlate)+'<br>'+escapeHtml(x.department)+'</td><td class="p-2"><button type="button" data-delete-id="'+escapeHtml(x.id)+'" class="bg-rose-600 text-white px-2 py-1 rounded text-xs">ลบ</button></td></tr>').join('');
+        if(!rows.length){tbody.innerHTML='<tr><td colspan="6" class="text-center p-4 text-slate-400">ไม่พบข้อมูลในวันที่เลือก</td></tr>';return;}
+        tbody.innerHTML=rows.map(x=>'<tr class="border-b"><td class="p-2">เข้า: '+escapeHtml(x.timeIn)+'<br>ออก: '+(x.timeOut?escapeHtml(x.timeOut):'<span class="text-amber-600">กำลังปฏิบัติงาน</span>')+'</td><td class="p-2">'+escapeHtml(x.fullName)+'<br><span class="text-slate-400">เลขท้าย: '+escapeHtml(x.idNumber)+'</span></td><td class="p-2">'+escapeHtml(x.companyName)+'<br>สถานที่: '+escapeHtml(x.workLocation)+'<br>ทีมงาน: '+escapeHtml(x.teamSize)+' คน</td><td class="p-2">'+escapeHtml(x.carPlate)+'<br>'+escapeHtml(x.department)+'</td><td class="p-2"><div class="flex gap-2">'+(x.idCardImg?'<button type="button" data-photo-src="'+escapeHtml(x.idCardImg)+'" aria-label="ดูรูปบัตร"><img class="photo-thumb" src="'+escapeHtml(x.idCardImg)+'" alt="รูปบัตร"></button>':'<span class="text-slate-400 text-xs">ไม่มีรูปบัตร</span>')+(x.carImg?'<button type="button" data-photo-src="'+escapeHtml(x.carImg)+'" aria-label="ดูรูปรถ"><img class="photo-thumb" src="'+escapeHtml(x.carImg)+'" alt="รูปรถ"></button>':'<span class="text-slate-400 text-xs">ไม่มีรูปรถ</span>')+'</div></td><td class="p-2"><button type="button" data-delete-id="'+escapeHtml(x.id)+'" class="bg-rose-600 text-white px-2 py-1 rounded text-xs">ลบ</button></td></tr>').join('');
+        tbody.querySelectorAll('[data-photo-src]').forEach(button=>button.addEventListener('click',()=>{const modal=document.getElementById('photoPreviewModal');const image=document.getElementById('photoPreviewImage');image.src=button.getAttribute('data-photo-src');modal.classList.add('open');}));
         tbody.querySelectorAll('[data-delete-id]').forEach(button=>{
           button.addEventListener('click',()=>deleteEntry(button.getAttribute('data-delete-id')));
         });
