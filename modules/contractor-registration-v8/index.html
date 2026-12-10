@@ -172,7 +172,7 @@
       } catch (initError) {
         console.error('Supabase initialization error:', initError);
       }
-      const USER_EMAILS = { ADMIN001:'admin001@contractor.local', SEC001:'sec001@contractor.local', SEC002:'sec002@contractor.local', SEC003:'sec003@contractor.local' };
+      const USER_EMAILS = { ADMIN001:'admin001@contractor.local', SEC001:'sec001@contractor.local', SEC002:'sec002@contractor.local', SEC003:'sec003@contractor.local' };\n      function contractorLoginEmail(userId) { return USER_EMAILS[userId] || String(userId || '').toLowerCase() + '@contractor.com'; }
       let db = [], currentUser = null, imageFiles = { id:null, car:null };
 
       function bangkokDate(d=new Date()) { return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(d); }
@@ -182,7 +182,7 @@
       async function login() {
         const userId = document.getElementById('loginUserId').value.trim().toUpperCase();
         const password = document.getElementById('loginPassword').value;
-        const email = USER_EMAILS[userId];
+        const email = contractorLoginEmail(userId);
         const msg = document.getElementById('loginMessage');
         if (!sb) {
           msg.textContent = 'ระบบเชื่อมต่อยังไม่พร้อม กรุณารีเฟรชหน้าเว็บ หรือเปลี่ยนเครือข่ายแล้วลองใหม่';

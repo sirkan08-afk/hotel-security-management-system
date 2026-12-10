@@ -205,7 +205,7 @@ let portalUserProfile=null;
 let contractorAuthReady=false;
 const CONTRACTOR_SUPABASE_URL="https://aclsqitjruccxkzjtxbl.supabase.co";
 const CONTRACTOR_SUPABASE_KEY="sb_publishable_46ffZxy1L4lJQv_Kgzmuzg_V97pFTuN";
-const CONTRACTOR_USER_EMAILS={ADMIN001:"admin001@contractor.local",SEC001:"sec001@contractor.local",SEC002:"sec002@contractor.local",SEC003:"sec003@contractor.local"};
+const CONTRACTOR_USER_EMAILS={ADMIN001:"admin001@contractor.local",SEC001:"sec001@contractor.local",SEC002:"sec002@contractor.local",SEC003:"sec003@contractor.local"};\nfunction contractorEmailForCode(code){return CONTRACTOR_USER_EMAILS[code]||String(code||"").toLowerCase()+"@contractor.com";}
 const contractorAuthDb=window.supabase?.createClient(CONTRACTOR_SUPABASE_URL,CONTRACTOR_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 function startSummaryAutoRefresh(){if(summaryRefreshTimer)clearInterval(summaryRefreshTimer);summaryRefreshTimer=setInterval(()=>{if(summaryDb)summaryDb.auth.getSession().then(({data})=>{if(data.session)loadDailySummary(true);else portalLogout()})},15000)}
 function portalShowLogin(message=""){
@@ -250,7 +250,7 @@ async function summaryLoginNow(){
   let profile;
   try{profile=await portalGetProfile();}catch(profileError){await summaryDb.auth.signOut();throw profileError;}
   let cReady=false;
-  const contractorEmail=CONTRACTOR_USER_EMAILS[profile.employee_code];
+  const contractorEmail=contractorEmailForCode(profile.employee_code);
   if(contractorEmail){
    const {data:oldSession}=await contractorAuthDb.auth.getSession();
    if(oldSession?.session?.user?.email?.toLowerCase()===contractorEmail.toLowerCase()){
@@ -277,7 +277,7 @@ async function portalRestoreSession(){
   if(error)throw error;
   if(!data.session){portalShowLogin();return}
   const profile=await portalGetProfile();
-  const expected=CONTRACTOR_USER_EMAILS[profile.employee_code];
+  const expected=contractorEmailForCode(profile.employee_code);
   const {data:cData}=await contractorAuthDb.auth.getSession();
   const cReady=!!(expected&&cData?.session?.user?.email?.toLowerCase()===expected.toLowerCase());
   if(cData?.session&&!cReady)await contractorAuthDb.auth.signOut();
