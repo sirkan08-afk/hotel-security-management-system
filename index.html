@@ -236,7 +236,8 @@ async function portalGetProfile(){
  return profile;
 }
 async function summaryLoginNow(){
- const user=document.getElementById("portalUserId").value.trim().toUpperCase().replace(/@PATROL\.COM$/i,"");
+ const loginInput=document.getElementById("portalUserId").value.trim();
+ const loginEmail=loginInput.includes("@")?loginInput.toLowerCase():loginInput.toLowerCase()+"@patrol.com";
  const password=document.getElementById("portalPassword").value;
  const status=document.getElementById("portalLoginStatus");
  const button=document.getElementById("portalLoginButton");
@@ -244,7 +245,7 @@ async function summaryLoginNow(){
  if(!user||!password){status.textContent="กรุณากรอก User ID และ Password";return}
  button.disabled=true;button.textContent="กำลังเข้าสู่ระบบ...";status.textContent="กำลังตรวจสอบบัญชี Security...";
  try{
-  const {error}=await summaryDb.auth.signInWithPassword({email:user.toLowerCase()+"@patrol.com",password});
+  const {error}=await summaryDb.auth.signInWithPassword({email:loginEmail,password});
   if(error)throw error;
   let profile;
   try{profile=await portalGetProfile();}catch(profileError){await summaryDb.auth.signOut();throw profileError;}
