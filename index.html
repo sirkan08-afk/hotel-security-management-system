@@ -242,7 +242,7 @@ async function summaryLoginNow(){
  const status=document.getElementById("portalLoginStatus");
  const button=document.getElementById("portalLoginButton");
  if(!summaryDb||!contractorAuthDb){status.textContent="โหลดระบบเข้าสู่ระบบไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ";return}
- if(!user||!password){status.textContent="กรุณากรอก User ID และ Password";return}
+ if(!loginInput||!password){status.textContent="กรุณากรอก User ID และ Password";return}
  button.disabled=true;button.textContent="กำลังเข้าสู่ระบบ...";status.textContent="กำลังตรวจสอบบัญชี Security...";
  try{
   const {error}=await summaryDb.auth.signInWithPassword({email:loginEmail,password});
