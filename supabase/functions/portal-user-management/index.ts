@@ -50,11 +50,11 @@ Deno.serve(async(req:Request)=>{
    if(target.role==="admin"&&role!=="admin"&&target.active){const {count,error}=await admin.from("patrol_profiles").select("id",{count:"exact",head:true}).eq("role","admin").eq("active",true);if(error)throw error;if((count||0)<=1)return reply({error:"ต้องมี Admin ที่ใช้งานได้อย่างน้อย 1 บัญชี"},400)}
    const {data:authUser,error:getError}=await admin.auth.admin.getUserById(userId);if(getError||!authUser.user)return reply({error:"ไม่พบบัญชี Auth ที่เชื่อมโยง"},404);
    const oldEmail=authUser.user.email||"",domain=oldEmail.includes("@")?oldEmail.split("@").pop()!:"patrol.com",newEmail=username+"@"+domain.toLowerCase();
-   const {data:oldRole}=await admin.from("user_roles").select("role").eq("user_id",userId).maybeSingle();
+   const {data:oldRole,error:oldRoleError}=await admin.from("user_roles").select("role").eq("user_id",userId).maybeSingle();if(oldRoleError)throw oldRoleError;
    const {error:profileError}=await admin.from("patrol_profiles").update({full_name:fullName,role}).eq("id",userId);if(profileError)throw profileError;
    const {error:roleError}=await admin.from("user_roles").upsert({user_id:userId,role:role==="admin"?"ADMIN":"SECURITY"});
    if(roleError){await admin.from("patrol_profiles").update({full_name:target.full_name,role:target.role}).eq("id",userId);throw roleError}
-   if(oldEmail.toLowerCase()!==newEmail){const {error:emailError}=await admin.auth.admin.updateUserById(userId,{email:newEmail,email_confirm:true});if(emailError){await admin.from("patrol_profiles").update({full_name:target.full_name,role:target.role}).eq("id",userId);if(oldRole?.role)await admin.from("user_roles").update({role:oldRole.role}).eq("user_id",userId);throw emailError}}
+   if(oldEmail.toLowerCase()!==newEmail){const {error:emailError}=await admin.auth.admin.updateUserById(userId,{email:newEmail,email_confirm:true});if(emailError){await admin.from("patrol_profiles").update({full_name:target.full_name,role:target.role}).eq("id",userId);if(oldRole?.role)await admin.from("user_roles").update({role:oldRole.role}).eq("user_id",userId);else await admin.from("user_roles").delete().eq("user_id",userId);throw emailError}}
    return reply({success:true});
   }
   if(action==="update_password"){
