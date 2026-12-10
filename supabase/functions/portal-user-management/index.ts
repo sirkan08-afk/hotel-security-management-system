@@ -31,9 +31,12 @@ Deno.serve(async(req:Request)=>{
    const registry=new Map((r.data||[]).map((x:any)=>[x.employee_code,x]));
    const authUsers=await listUsers(admin);
    const byId=new Map(authUsers.map((u:any)=>[u.id,u]));
+   const contractorEmails=contractor?new Set((await listUsers(contractor)).map((u:any)=>String(u.email||"").toLowerCase())):null;
    return reply({users:(p.data||[]).map((x:any)=>{
     const u:any=byId.get(x.id),email=String(u?.email||""),reg:any=registry.get(x.employee_code);
-    return {id:x.id,employee_code:x.employee_code,full_name:x.full_name,role:x.role,active:x.active&&reg?.state!=="deleted",state:reg?.state|| (x.active?"active":"disabled"),deleted_at:reg?.deleted_at||null,email,username:x.employee_code};
+    const contractorEmail=LEGACY_CONTRACTOR_EMAILS[String(x.employee_code).toUpperCase()]||String(x.employee_code).toLowerCase()+"@contractor.com";
+    const contractorLinked=contractorEmails?contractorEmails.has(contractorEmail.toLowerCase()):null;
+    return {id:x.id,employee_code:x.employee_code,full_name:x.full_name,role:x.role,active:x.active&&reg?.state!=="deleted",state:reg?.state|| (x.active?"active":"disabled"),deleted_at:reg?.deleted_at||null,email,username:x.employee_code,contractor_linked:contractorLinked};
    })});
   }
   if(action==="create"){
