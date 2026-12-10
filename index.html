@@ -205,7 +205,8 @@ let portalUserProfile=null;
 let contractorAuthReady=false;
 const CONTRACTOR_SUPABASE_URL="https://aclsqitjruccxkzjtxbl.supabase.co";
 const CONTRACTOR_SUPABASE_KEY="sb_publishable_46ffZxy1L4lJQv_Kgzmuzg_V97pFTuN";
-const CONTRACTOR_USER_EMAILS={ADMIN001:"admin001@contractor.local",SEC001:"sec001@contractor.local",SEC002:"sec002@contractor.local",SEC003:"sec003@contractor.local"};\nfunction contractorEmailForCode(code){return CONTRACTOR_USER_EMAILS[code]||String(code||"").toLowerCase()+"@contractor.com";}
+const CONTRACTOR_USER_EMAILS={ADMIN001:"admin001@contractor.local",SEC001:"sec001@contractor.local",SEC002:"sec002@contractor.local",SEC003:"sec003@contractor.local"};
+function contractorEmailForCode(code){return CONTRACTOR_USER_EMAILS[code]||String(code||"").toLowerCase()+"@contractor.com";}
 const contractorAuthDb=window.supabase?.createClient(CONTRACTOR_SUPABASE_URL,CONTRACTOR_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 function startSummaryAutoRefresh(){if(summaryRefreshTimer)clearInterval(summaryRefreshTimer);summaryRefreshTimer=setInterval(()=>{if(summaryDb)summaryDb.auth.getSession().then(({data})=>{if(data.session)loadDailySummary(true);else portalLogout()})},15000)}
 function portalShowLogin(message=""){
