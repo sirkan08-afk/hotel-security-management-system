@@ -73,7 +73,7 @@ Deno.serve(async(req:Request)=>{
   if(registry.state==="deleted")return reply({error:"บัญชีนี้ถูกลบแล้วและไม่สามารถนำกลับมาใช้งานได้"},409);
   const {data:portalUser,error:portalGetError}=await admin.auth.admin.getUserById(userId);
   if(portalGetError||!portalUser.user)return reply({error:"ไม่พบบัญชี Portal Auth ที่เชื่อมโยง"},404);
-  const contractorEmail=LEGACY_CONTRACTOR_EMAILS[target.employee_code]||target.employee_code.toLowerCase()+"@contractor.com";
+  const contractorEmail=LEGACY_CONTRACTOR_EMAILS[target.employee_code.toUpperCase()]||target.employee_code.toLowerCase()+"@contractor.com";
   if(!contractor)return reply({error:"ยังไม่ได้ตั้งค่า Contractor service-role secret จึงไม่สามารถดำเนินการทั้งสองระบบได้"},503);
   const contractorUser=await findUserByEmail(contractor,contractorEmail);
   if(!contractorUser)return reply({error:"ไม่พบบัญชี Contractor ที่เชื่อมโยงกับรหัสนี้ จึงยกเลิกการเปลี่ยนแปลงเพื่อป้องกันสถานะสองระบบไม่ตรงกัน"},409);
