@@ -145,6 +145,14 @@ Deno.serve(async (req: Request) => {
       return reply({ success: true });
     }
 
+    if (action === "update_password") {
+      const password = String(body.password || "");
+      if (password.length < 10) return reply({ error: "Password ต้องมีอย่างน้อย 10 ตัวอักษร" }, 400);
+      const { error } = await admin.auth.admin.updateUserById(userId, { password });
+      if (error) throw error;
+      return reply({ success: true });
+    }
+
     if (action === "set_active") {
       const active = body.active === true;
       if (userId === actor.id && !active) {
