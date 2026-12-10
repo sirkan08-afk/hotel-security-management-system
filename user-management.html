@@ -11,7 +11,7 @@
 <div class="modal" id="modal"><form class="dialog" id="form"><h2 id="formTitle">เพิ่มผู้ใช้งาน</h2>
 <label for="employeeCode">รหัสพนักงาน / Username</label><input id="employeeCode" required maxlength="30" pattern="[A-Za-z0-9_-]{2,30}" autocomplete="username"><div class="hint" id="employeeHint">กรอกรหัส เช่น SEC004, SEC005 หรือ 7008 (รหัสนี้ใช้เป็น User ID ทั้งสองระบบ)</div>
 <label for="name">ชื่อ-นามสกุล</label><input id="name" required maxlength="120">
-<label id="pwLabel" for="password">Password (อย่างน้อย 6 ตัวอักษร)</label><input id="password" type="password" minlength="10" autocomplete="new-password">
+<label id="pwLabel" for="password">Password (อย่างน้อย 6 ตัวอักษร)</label><input id="password" type="password" minlength="6" autocomplete="new-password">
 <label for="role">Role</label><select id="role"><option value="guard">Security</option><option value="admin">Admin</option></select>
 <div class="foot"><button type="button" class="secondary" id="cancel">ยกเลิก</button><button id="save" type="submit">บันทึก</button></div></form></div>
 <script>
