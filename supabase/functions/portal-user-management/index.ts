@@ -43,7 +43,7 @@ Deno.serve(async(req:Request)=>{
    if(!contractor)return reply({error:"ยังไม่ได้ตั้งค่า Contractor service-role secret ใน Supabase จึงยังสร้างบัญชีคู่ไม่ได้"},503);
    const fullName=clean(body.full_name,120),employeeCode=clean(body.employee_code,30).toUpperCase(),password=String(body.password||""),role=parseRole(body.role);
    if(!fullName||!EMPLOYEE_CODE_RE.test(employeeCode)||!role)return reply({error:"กรุณาตรวจสอบชื่อ รหัสพนักงาน และ Role"},400);
-   if(password.length<10)return reply({error:"Password ต้องมีอย่างน้อย 10 ตัวอักษร"},400);
+   if(password.length<6)return reply({error:"Password ต้องมีอย่างน้อย 6 ตัวอักษร"},400);
    const portalEmail=employeeCode.toLowerCase()+"@patrol.com",contractorEmail=employeeCode.toLowerCase()+"@contractor.com";
    const {data:reserved,error:reserveError}=await admin.from("employee_code_registry").insert({employee_code:employeeCode,state:"active"}).select("employee_code").single();
    if(reserveError)return reply({error:reserveError.code==="23505"?"รหัสพนักงานนี้เคยถูกใช้แล้ว ไม่สามารถนำกลับมาใช้ซ้ำได้":friendlyError(reserveError)},409);
@@ -96,7 +96,7 @@ Deno.serve(async(req:Request)=>{
    return reply({success:true});
   }
   if(action==="update_password"){
-   const password=String(body.password||"");if(password.length<10)return reply({error:"Password ต้องมีอย่างน้อย 10 ตัวอักษร"},400);
+   const password=String(body.password||"");if(password.length<6)return reply({error:"Password ต้องมีอย่างน้อย 6 ตัวอักษร"},400);
    const c=await contractor.auth.admin.updateUserById(contractorUser.id,{password});
    if(c.error)return reply({error:"เปลี่ยน Password Contractor ไม่สำเร็จ: "+friendlyError(c.error)},400);
    const p=await admin.auth.admin.updateUserById(userId,{password});
