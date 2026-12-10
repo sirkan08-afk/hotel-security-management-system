@@ -58,7 +58,7 @@ Deno.serve(async(req:Request)=>{
     if(appRole.error)throw appRole.error;
     return reply({success:true,user_id:portalId,accounts:{portal:portalEmail,contractor:contractorEmail}});
    }catch(e){
-    if(portalId)await admin.auth.admin.deleteUser(portalId);
+    if(portalId){await admin.from("user_roles").delete().eq("user_id",portalId);await admin.from("patrol_profiles").delete().eq("id",portalId);await admin.auth.admin.deleteUser(portalId);}
     if(contractorId)await contractor.auth.admin.deleteUser(contractorId);
     await admin.from("employee_code_registry").delete().eq("employee_code",employeeCode);
     throw e;
