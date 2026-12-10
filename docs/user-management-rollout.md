@@ -4,7 +4,7 @@
 - Isolated implementation on `feature/user-management`.
 - Portal login remains Supabase Auth in project `nldoneixnuapuzpeeznl`.
 - Contractor Registration uses a separate Supabase project and its Auth flow is not modified.
-- Edge Function `portal-user-management` is deployed and ACTIVE (version 2); the revised UI remains on this branch and is not live on production `main`.
+- Edge Function `portal-user-management` is deployed and ACTIVE (version 3); the revised UI remains on this branch and is not live on production `main`.
 
 ## Account model
 - New Portal usernames create Auth emails as `<username>@patrol.com`.
@@ -26,7 +26,7 @@ Creating a Portal account does not create an account in the separate Contractor 
 ## Verification
 - Database schema checked: `patrol_profiles.employee_code` is UNIQUE; profile role values are `admin` / `guard`; `user_roles` supports `ADMIN` / `SECURITY`.
 - Existing records were reviewed in aggregate; no existing user records were changed.
-- A live authenticated Admin session is required to test list/create/edit/password/disable/enable end-to-end. These privileged actions have not been claimed as passed. The browser scripts passed JavaScript syntax compilation, and the Edge Function deployed successfully as version 2.
+- A live authenticated Admin session is required to test list/create/edit/password/disable/enable end-to-end. These privileged actions have not been claimed as passed. The browser scripts passed JavaScript syntax compilation, and the Edge Function deployed successfully as version 3.
 
 ## Before production
 1. Test all Admin actions with an authenticated Admin account.
