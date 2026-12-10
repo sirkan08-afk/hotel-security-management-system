@@ -3,41 +3,33 @@
 ## Scope
 - Isolated implementation on `feature/user-management`.
 - Portal login remains Supabase Auth in project `nldoneixnuapuzpeeznl`.
-- Existing Contractor Registration Supabase project and authentication flow are not modified.
-- No production Edge Function has been deployed by this change.
-
-## Files
-- `user-management.html`: Admin-only account management UI, loaded inside the existing Portal iframe.
-- `supabase/functions/portal-user-management/index.ts`: Edge Function source.
-- `index.html`: adds the User Management navigation item; validates profile active status; hides the navigation item for non-admin profiles.
+- Contractor Registration uses a separate Supabase project and its Auth flow is not modified.
+- Edge Function `portal-user-management` is deployed and ACTIVE (version 1); the revised UI remains on this branch and is not live on production `main`.
 
 ## Account model
-- Username maps to the Auth email local-part: `<username>@patrol.com`.
-- Existing `employee_code` is retained when an existing user's username/email is changed, preserving references used by Patrol and Contractor integrations.
-- New accounts initialize `employee_code` from the initial username.
+- New Portal usernames create Auth emails as `<username>@patrol.com`.
+- Editing an existing username preserves that account's current email domain. The Portal login accepts either a username (mapped to `@patrol.com`) or a full email address for legacy accounts.
+- Employee Code is a separate required field for new accounts and must be unique. It is locked when editing existing accounts to preserve Patrol references.
 - Roles map to `patrol_profiles.role` (`admin` / `guard`) and `user_roles.role` (`ADMIN` / `SECURITY`).
-- Disabled users are marked `patrol_profiles.active = false` and banned through Supabase Auth.
+- Disabled accounts are marked `patrol_profiles.active = false` and banned through Supabase Auth.
 
-## Deployment status
-- Edge Function `portal-user-management` has been deployed to Supabase project `nldoneixnuapuzpeeznl` with JWT verification enabled.
-- Supabase reports the function status as ACTIVE, version 1.
-- The GitHub Pages UI remains isolated on `feature/user-management`; it is not live on the production `main` branch yet.
-- The function uses standard Supabase Edge Function environment variables (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). The service-role key is only read server-side and is not included in browser code.
+## Contractor Registration limitation
+Creating a Portal account does not create an account in the separate Contractor Registration Supabase project. A new user needs a separately provisioned Contractor account before using that module. Existing account mappings are unchanged.
 
-## Publish after review
-1. Complete the test checklist with an authenticated Admin session.
-2. Confirm the new-account Contractor access limitation is acceptable or implement a separate, coordinated account provisioner for the Contractor Supabase project.
-3. Merge the pull request to `main` only after the tests pass.
+## Deployment and security
+- Edge Function `portal-user-management` is deployed to `nldoneixnuapuzpeeznl` with JWT verification enabled.
+- The function independently validates the caller JWT and requires an active Admin profile.
+- Service-role credentials remain server-side and are not included in browser code.
+- The current Admin cannot disable or demote itself. The last active Admin cannot be demoted or disabled.
+- Disabled users are rejected at login and session restoration. Existing sessions may remain usable until their access token expires; this is not guaranteed instant remote logout.
 
-## Test checklist
-- Existing ADMIN001 can still log in and use the existing Portal modules.
-- SEC001, SEC002, SEC003 can still log in; User Management navigation is hidden.
-- Admin can list users, create a Security account, create an Admin account, edit name/username/role, reset password, disable and re-enable an account.
-- Disabled user cannot establish or restore a Portal session.
-- The current admin cannot disable itself or remove its own admin role.
-- The last active Admin cannot be demoted or disabled.
-- Existing Contractor Registration login remains unchanged.
-- Contractor, Work Permit, Patrol, CCTV, Logbook and Employee Vehicle Registration are smoke-tested before production rollout.
+## Verification
+- Database schema checked: `patrol_profiles.employee_code` is UNIQUE; profile role values are `admin` / `guard`; `user_roles` supports `ADMIN` / `SECURITY`.
+- Existing records were reviewed in aggregate; no existing user records were changed.
+- A live authenticated Admin session is required to test list/create/edit/password/disable/enable end-to-end. These privileged actions have not been claimed as passed.
 
-## Important limitation
-The existing Admin/Guard role values are preserved and synchronized in the existing profile/role tables. This first release does not redesign permissions inside the individual embedded applications.
+## Before production
+1. Test all Admin actions with an authenticated Admin account.
+2. Confirm separate Contractor account provisioning for new users.
+3. Smoke-test Contractor, Work Permit, Patrol, CCTV, Logbook and Employee Vehicle Registration.
+4. Merge to `main` only after those checks pass.
