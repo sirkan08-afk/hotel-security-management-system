@@ -18,11 +18,16 @@
 - Roles map to `patrol_profiles.role` (`admin` / `guard`) and `user_roles.role` (`ADMIN` / `SECURITY`).
 - Disabled users are marked `patrol_profiles.active = false` and banned through Supabase Auth.
 
-## Deployment (after review)
-1. Deploy Edge Function `portal-user-management` to Supabase project `nldoneixnuapuzpeeznl` with JWT verification enabled.
-2. Ensure standard Supabase Edge Function environment variables are available: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
-3. Do not expose the service-role key to browser code.
-4. Publish the GitHub Pages branch only after the function is deployed and the test checklist passes.
+## Deployment status
+- Edge Function `portal-user-management` has been deployed to Supabase project `nldoneixnuapuzpeeznl` with JWT verification enabled.
+- Supabase reports the function status as ACTIVE, version 1.
+- The GitHub Pages UI remains isolated on `feature/user-management`; it is not live on the production `main` branch yet.
+- The function uses standard Supabase Edge Function environment variables (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). The service-role key is only read server-side and is not included in browser code.
+
+## Publish after review
+1. Complete the test checklist with an authenticated Admin session.
+2. Confirm the new-account Contractor access limitation is acceptable or implement a separate, coordinated account provisioner for the Contractor Supabase project.
+3. Merge the pull request to `main` only after the tests pass.
 
 ## Test checklist
 - Existing ADMIN001 can still log in and use the existing Portal modules.
