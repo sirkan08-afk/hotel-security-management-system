@@ -6,7 +6,7 @@
 - Contractor Registration Auth project: `aclsqitjruccxkzjtxbl`.
 - Production `main` and existing Contractor data/storage have not been changed.
 - The additive `employee_code_registry` migration has now been applied to the Portal database. Verification found 5 reserved employee codes seeded from the existing 5 Portal profiles.
-- The revised `portal-user-management` Edge Function is deployed to the Portal project as version 5 with JWT verification enabled.
+- The revised `portal-user-management` Edge Function is deployed to the Portal project as version 6 with JWT verification enabled.
 - The user confirmed that the Contractor service-role secret was saved in the Portal project. Secret values are never read back or exposed in GitHub/chat.
 - The live Contractor Registration URL in the Portal points to the separate `sirkan08-afk/contractor-app-` repository, not the module copy in this repository. Its matching login change is prepared separately in Draft PR #1: https://github.com/sirkan08-afk/contractor-app-/pull/1.
 
