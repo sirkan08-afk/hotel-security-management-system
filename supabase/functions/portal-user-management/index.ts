@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const USERNAME_RE=/^[a-z0-9._-]{3,40}$/;
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EMPLOYEE_CODE_RE=/^[A-Z0-9_-]{2,30}$/;
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 Deno.serve(async(req:Request)=>{
@@ -25,13 +26,13 @@ Deno.serve(async(req:Request)=>{
    const authUsers:any[]=[];
    for(let page=1;page<=20;page++){const {data,error}=await admin.auth.admin.listUsers({page,perPage:1000});if(error)throw error;authUsers.push(...data.users);if(data.users.length<1000)break}
    const byId=new Map(authUsers.map((u:any)=>[u.id,u]));
-   return reply({users:(p.data||[]).map((x:any)=>{const u:any=byId.get(x.id),email=String(u?.email||"");return {id:x.id,employee_code:x.employee_code,full_name:x.full_name,role:x.role,active:x.active,username:email.includes("@")?email.split("@")[0]:""}})});
+   return reply({users:(p.data||[]).map((x:any)=>{const u:any=byId.get(x.id),email=String(u?.email||"");return {id:x.id,employee_code:x.employee_code,full_name:x.full_name,role:x.role,active:x.active,email,username:String(u?.user_metadata?.username|| (email.includes("@")?email.split("@")[0]:""))}})});
   }
   if(action==="create"){
-   const fullName=clean(body.full_name,120),username=clean(body.username,40).toLowerCase(),employeeCode=clean(body.employee_code,30).toUpperCase(),password=String(body.password||""),role=parseRole(body.role);
-   if(!fullName||!USERNAME_RE.test(username)||!EMPLOYEE_CODE_RE.test(employeeCode)||!role)return reply({error:"กรุณาตรวจสอบชื่อ Username รหัสพนักงาน และ Role"},400);
+   const fullName=clean(body.full_name,120),username=clean(body.username,40).toLowerCase(),email=clean(body.email,254).toLowerCase(),employeeCode=clean(body.employee_code,30).toUpperCase(),password=String(body.password||""),role=parseRole(body.role);
+   if(!fullName||!USERNAME_RE.test(username)||!EMAIL_RE.test(email)||!EMPLOYEE_CODE_RE.test(employeeCode)||!role)return reply({error:"กรุณาตรวจสอบชื่อ Username อีเมล รหัสพนักงาน และ Role"},400);
    if(password.length<10)return reply({error:"Password ต้องมีอย่างน้อย 10 ตัวอักษร"},400);
-   const {data,error}=await admin.auth.admin.createUser({email:username+"@patrol.com",password,email_confirm:true,user_metadata:{full_name:fullName}});
+   const {data,error}=await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{full_name:fullName,username}});
    if(error)return reply({error:friendlyError(error)},409);
    const profile=await admin.from("patrol_profiles").insert({id:data.user.id,employee_code:employeeCode,full_name:fullName,role,active:true});
    if(profile.error){await admin.auth.admin.deleteUser(data.user.id);return reply({error:friendlyError(profile.error)},profile.error.code==="23505"?409:400)}
@@ -44,17 +45,18 @@ Deno.serve(async(req:Request)=>{
   const {data:target,error:targetError}=await admin.from("patrol_profiles").select("id,role,active,full_name").eq("id",userId).single();
   if(targetError||!target)return reply({error:"ไม่พบบัญชีผู้ใช้งาน"},404);
   if(action==="update"){
-   const fullName=clean(body.full_name,120),username=clean(body.username,40).toLowerCase(),role=parseRole(body.role);
-   if(!fullName||!USERNAME_RE.test(username)||!role)return reply({error:"กรุณาตรวจสอบชื่อ Username และ Role"},400);
+   const fullName=clean(body.full_name,120),username=clean(body.username,40).toLowerCase(),requestedEmail=clean(body.email,254).toLowerCase(),role=parseRole(body.role);
+   if(!fullName||!USERNAME_RE.test(username)||!role||(requestedEmail&&!EMAIL_RE.test(requestedEmail)))return reply({error:"กรุณาตรวจสอบชื่อ Username อีเมล และ Role"},400);
    if(target.id===actor.id&&role!=="admin")return reply({error:"ไม่สามารถลดสิทธิ์ Admin ของบัญชีที่กำลังใช้งานได้"},400);
    if(target.role==="admin"&&role!=="admin"&&target.active){const {count,error}=await admin.from("patrol_profiles").select("id",{count:"exact",head:true}).eq("role","admin").eq("active",true);if(error)throw error;if((count||0)<=1)return reply({error:"ต้องมี Admin ที่ใช้งานได้อย่างน้อย 1 บัญชี"},400)}
    const {data:authUser,error:getError}=await admin.auth.admin.getUserById(userId);if(getError||!authUser.user)return reply({error:"ไม่พบบัญชี Auth ที่เชื่อมโยง"},404);
-   const oldEmail=authUser.user.email||"",domain=oldEmail.includes("@")?oldEmail.split("@").pop()!:"patrol.com",newEmail=username+"@"+domain.toLowerCase();
+   const oldEmail=authUser.user.email||"",domain=oldEmail.includes("@")?oldEmail.split("@").pop()!:"patrol.com",newEmail=requestedEmail||username+"@"+domain.toLowerCase();
    const {data:oldRole,error:oldRoleError}=await admin.from("user_roles").select("role").eq("user_id",userId).maybeSingle();if(oldRoleError)throw oldRoleError;
    const {error:profileError}=await admin.from("patrol_profiles").update({full_name:fullName,role}).eq("id",userId);if(profileError)throw profileError;
    const {error:roleError}=await admin.from("user_roles").upsert({user_id:userId,role:role==="admin"?"ADMIN":"SECURITY"});
    if(roleError){await admin.from("patrol_profiles").update({full_name:target.full_name,role:target.role}).eq("id",userId);throw roleError}
-   if(oldEmail.toLowerCase()!==newEmail){const {error:emailError}=await admin.auth.admin.updateUserById(userId,{email:newEmail,email_confirm:true});if(emailError){await admin.from("patrol_profiles").update({full_name:target.full_name,role:target.role}).eq("id",userId);if(oldRole?.role)await admin.from("user_roles").update({role:oldRole.role}).eq("user_id",userId);else await admin.from("user_roles").delete().eq("user_id",userId);throw emailError}}
+   const metadataChanged=String(authUser.user.user_metadata?.username||"")!==username||String(authUser.user.user_metadata?.full_name||"")!==fullName;
+   if(oldEmail.toLowerCase()!==newEmail||metadataChanged){const {error:emailError}=await admin.auth.admin.updateUserById(userId,{email:newEmail,email_confirm:true,user_metadata:{...(authUser.user.user_metadata||{}),full_name:fullName,username}});if(emailError){await admin.from("patrol_profiles").update({full_name:target.full_name,role:target.role}).eq("id",userId);if(oldRole?.role)await admin.from("user_roles").update({role:oldRole.role}).eq("user_id",userId);else await admin.from("user_roles").delete().eq("user_id",userId);throw emailError}}
    return reply({success:true});
   }
   if(action==="update_password"){
