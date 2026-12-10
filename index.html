@@ -219,6 +219,7 @@ function portalShowApp(profile,contractorReady){
  document.getElementById("portalLoginScreen").style.display="none";
  document.getElementById("portalApp").style.display="grid";
  document.getElementById("portalUserLabel").textContent=(profile.full_name||profile.employee_code||"เจ้าหน้าที่")+" · "+(profile.employee_code||"");
+ const userNav=document.getElementById("userNav");if(userNav)userNav.style.display=profile.role==="admin"?"block":"none";
  document.getElementById("portalSystemStatus").textContent=contractorAuthReady?"ทุกระบบพร้อมใช้งาน":"Contractor ยังไม่เชื่อมบัญชี";
  document.getElementById("summaryLogin").style.display="none";
  document.getElementById("summarySession").style.display="none";
@@ -229,8 +230,9 @@ function portalShowApp(profile,contractorReady){
 async function portalGetProfile(){
  const {data:{user},error:userError}=await summaryDb.auth.getUser();
  if(userError||!user)throw new Error("ตรวจสอบบัญชีเจ้าหน้าที่ไม่สำเร็จ");
- const {data:profile,error}=await summaryDb.from("patrol_profiles").select("employee_code,full_name,role").eq("id",user.id).single();
+ const {data:profile,error}=await summaryDb.from("patrol_profiles").select("employee_code,full_name,role,active").eq("id",user.id).single();
  if(error||!profile)throw new Error("ไม่พบโปรไฟล์ในระบบ Patrol กรุณาติดต่อผู้ดูแลระบบ");
+ if(profile.active!==true)throw new Error("บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ");
  return profile;
 }
 async function summaryLoginNow(){
