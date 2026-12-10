@@ -135,7 +135,7 @@ body.monthly-pdf-export .monthly-report{padding:0!important}
 body.monthly-pdf-export .monthly-table th,body.monthly-pdf-export .monthly-table td{overflow-wrap:normal!important;word-break:normal!important;line-break:loose!important}
 </style>
 </head><body><style>.portal-login-screen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0b1b2c,#1d4668)}.portal-login-card{width:min(100%,430px);background:#fff;border-radius:18px;padding:30px;box-shadow:0 22px 60px #0004;display:grid;gap:12px}.portal-login-mark{font-size:11px;font-weight:800;letter-spacing:2px;color:#1d4668}.portal-login-card h1{font-size:23px;margin:0;color:#10243a}.portal-login-card p{font-size:13px;line-height:1.6;color:#64748b;margin:0 0 5px}.portal-login-card label{font-size:12px;font-weight:700;color:#334155}.portal-login-card input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}.portal-login-card button{margin-top:5px}.portal-login-card button:disabled{opacity:.6;cursor:wait}#portalLoginStatus{min-height:20px;font-size:12px;color:#b45309;line-height:1.5}.portal-login-screen[hidden]{display:none!important}</style>
-<section id="portalLoginScreen" class="portal-login-screen"><form class="portal-login-card" onsubmit="event.preventDefault();summaryLoginNow()"><div class="portal-login-mark">SECURITY PORTAL</div><h1>เข้าสู่ระบบ Security Department</h1><p>ใช้ User ID และ Password ชุดเดียว เพื่อเข้าใช้งานระบบทั้งหมดผ่าน Portal</p><label for="portalUserId">User ID</label><input id="portalUserId" autocomplete="username" autocapitalize="characters" placeholder="เช่น ADMIN001 หรือ SEC002" required><label for="portalPassword">Password</label><input id="portalPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required><button id="portalLoginButton" class="open" type="submit">เข้าสู่ระบบ</button><div id="portalLoginStatus" role="status"></div></form></section><div class="app" id="portalApp" style="display:none"><aside class="side">
+<section id="portalLoginScreen" class="portal-login-screen"><form class="portal-login-card" onsubmit="event.preventDefault();summaryLoginNow()"><div class="portal-login-mark">SECURITY PORTAL</div><h1>เข้าสู่ระบบ Security Department</h1><p>ใช้ User ID และ Password ชุดเดียว เพื่อเข้าใช้งานระบบทั้งหมดผ่าน Portal</p><label for="portalUserId">User ID</label><input id="portalUserId" autocomplete="username" autocapitalize="characters" placeholder="เช่น ADMIN001 หรืออีเมลเต็มสำหรับบัญชีเดิม" required><label for="portalPassword">Password</label><input id="portalPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required><button id="portalLoginButton" class="open" type="submit">เข้าสู่ระบบ</button><div id="portalLoginStatus" role="status"></div></form></section><div class="app" id="portalApp" style="display:none"><aside class="side">
 <div class="brand"><b>HOTEL SECURITY</b><small>MANAGEMENT SYSTEM</small></div>
 <div class="navlabel">MAIN MENU</div>
 <nav>
@@ -146,6 +146,7 @@ body.monthly-pdf-export .monthly-table th,body.monthly-pdf-export .monthly-table
 <button id="cctvNav" onclick="openApp('cctv')">▣ CCTV Inspection</button>
 <button id="logbookNav" onclick="openApp('logbook')">▤ Security Logbook</button>
 <button id="vehicleNav" onclick="openApp('vehicle')">🚗 Employee Vehicle Registration</button>
+<button id="userNav" onclick="openApp('users')">♙ User Management</button>
 
 </nav>
 <div class="sidebar-bottom"><div class="portal-sidebar-account"><div class="portal-sidebar-name" id="portalUserLabel">ยังไม่ได้เข้าสู่ระบบ</div><div class="portal-sidebar-status" id="portalSystemStatus">รอเข้าสู่ระบบ</div><button class="sidebar-logout" type="button" onclick="portalLogout()">ออกจากระบบ</button></div><div class="foot">SECURITY DEPARTMENT<br>Central access portal · v1.1</div></div>
@@ -189,7 +190,8 @@ const apps={
  patrol:{title:"Security Patrol",url:"https://sirkan08-afk.github.io/Contactor-visitor/patrol/"},
  cctv:{title:"CCTV Inspection Checklist",url:"https://sirkan08-afk.github.io/hotel-security-management-system/cctv-inspection.html?v=20261201-2"},
  logbook:{title:"Security Logbook",url:"https://sirkan08-afk.github.io/Contactor-visitor/logbook/?v=20261122-fullpdf"},
- vehicle:{title:"Employee Vehicle Registration",url:"./employee-vehicle-registration.html?view=security&v=17"}
+ vehicle:{title:"Employee Vehicle Registration",url:"./employee-vehicle-registration.html?view=security&v=17"},
+ users:{title:"User Management",url:"./user-management.html?v=1"}
 };
 function setActive(id){document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));document.getElementById(id).classList.add("active")}
 const SUMMARY_SUPABASE_URL="https://nldoneixnuapuzpeeznl.supabase.co";
@@ -204,6 +206,7 @@ let contractorAuthReady=false;
 const CONTRACTOR_SUPABASE_URL="https://aclsqitjruccxkzjtxbl.supabase.co";
 const CONTRACTOR_SUPABASE_KEY="sb_publishable_46ffZxy1L4lJQv_Kgzmuzg_V97pFTuN";
 const CONTRACTOR_USER_EMAILS={ADMIN001:"admin001@contractor.local",SEC001:"sec001@contractor.local",SEC002:"sec002@contractor.local",SEC003:"sec003@contractor.local"};
+function contractorEmailForCode(code){return CONTRACTOR_USER_EMAILS[code]||String(code||"").toLowerCase()+"@contractor.com";}
 const contractorAuthDb=window.supabase?.createClient(CONTRACTOR_SUPABASE_URL,CONTRACTOR_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 function startSummaryAutoRefresh(){if(summaryRefreshTimer)clearInterval(summaryRefreshTimer);summaryRefreshTimer=setInterval(()=>{if(summaryDb)summaryDb.auth.getSession().then(({data})=>{if(data.session)loadDailySummary(true);else portalLogout()})},15000)}
 function portalShowLogin(message=""){
@@ -217,6 +220,7 @@ function portalShowApp(profile,contractorReady){
  document.getElementById("portalLoginScreen").style.display="none";
  document.getElementById("portalApp").style.display="grid";
  document.getElementById("portalUserLabel").textContent=(profile.full_name||profile.employee_code||"เจ้าหน้าที่")+" · "+(profile.employee_code||"");
+ const userNav=document.getElementById("userNav");if(userNav)userNav.style.display=profile.role==="admin"?"block":"none";
  document.getElementById("portalSystemStatus").textContent=contractorAuthReady?"ทุกระบบพร้อมใช้งาน":"Contractor ยังไม่เชื่อมบัญชี";
  document.getElementById("summaryLogin").style.display="none";
  document.getElementById("summarySession").style.display="none";
@@ -227,25 +231,27 @@ function portalShowApp(profile,contractorReady){
 async function portalGetProfile(){
  const {data:{user},error:userError}=await summaryDb.auth.getUser();
  if(userError||!user)throw new Error("ตรวจสอบบัญชีเจ้าหน้าที่ไม่สำเร็จ");
- const {data:profile,error}=await summaryDb.from("patrol_profiles").select("employee_code,full_name,role").eq("id",user.id).single();
+ const {data:profile,error}=await summaryDb.from("patrol_profiles").select("employee_code,full_name,role,active").eq("id",user.id).single();
  if(error||!profile)throw new Error("ไม่พบโปรไฟล์ในระบบ Patrol กรุณาติดต่อผู้ดูแลระบบ");
+ if(profile.active!==true)throw new Error("บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ");
  return profile;
 }
 async function summaryLoginNow(){
- const user=document.getElementById("portalUserId").value.trim().toUpperCase().replace(/@PATROL\.COM$/i,"");
+ const loginInput=document.getElementById("portalUserId").value.trim();
+ const loginEmail=loginInput.includes("@")?loginInput.toLowerCase():loginInput.toLowerCase()+"@patrol.com";
  const password=document.getElementById("portalPassword").value;
  const status=document.getElementById("portalLoginStatus");
  const button=document.getElementById("portalLoginButton");
  if(!summaryDb||!contractorAuthDb){status.textContent="โหลดระบบเข้าสู่ระบบไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ";return}
- if(!user||!password){status.textContent="กรุณากรอก User ID และ Password";return}
+ if(!loginInput||!password){status.textContent="กรุณากรอก User ID และ Password";return}
  button.disabled=true;button.textContent="กำลังเข้าสู่ระบบ...";status.textContent="กำลังตรวจสอบบัญชี Security...";
  try{
-  const {error}=await summaryDb.auth.signInWithPassword({email:user.toLowerCase()+"@patrol.com",password});
+  const {error}=await summaryDb.auth.signInWithPassword({email:loginEmail,password});
   if(error)throw error;
   let profile;
   try{profile=await portalGetProfile();}catch(profileError){await summaryDb.auth.signOut();throw profileError;}
   let cReady=false;
-  const contractorEmail=CONTRACTOR_USER_EMAILS[profile.employee_code];
+  const contractorEmail=contractorEmailForCode(profile.employee_code);
   if(contractorEmail){
    const {data:oldSession}=await contractorAuthDb.auth.getSession();
    if(oldSession?.session?.user?.email?.toLowerCase()===contractorEmail.toLowerCase()){
@@ -272,7 +278,7 @@ async function portalRestoreSession(){
   if(error)throw error;
   if(!data.session){portalShowLogin();return}
   const profile=await portalGetProfile();
-  const expected=CONTRACTOR_USER_EMAILS[profile.employee_code];
+  const expected=contractorEmailForCode(profile.employee_code);
   const {data:cData}=await contractorAuthDb.auth.getSession();
   const cReady=!!(expected&&cData?.session?.user?.email?.toLowerCase()===expected.toLowerCase());
   if(cData?.session&&!cReady)await contractorAuthDb.auth.signOut();
@@ -839,7 +845,7 @@ function exportSummaryCsv(){
  const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="Security-Daily-Summary-"+p.date+".csv";a.click();URL.revokeObjectURL(url);
 }
-function openApp(key){const app=apps[key];if(!app)return;if(!portalUserProfile){portalShowLogin("กรุณาเข้าสู่ระบบจาก Portal ก่อน");return}if(key==="contractor"&&!contractorAuthReady){alert("บัญชี Contractor ของผู้ใช้นี้ยังไม่สามารถเชื่อมต่ออัตโนมัติได้ กรุณาให้ผู้ดูแลตรวจสอบบัญชีใน Contractor Registration");return}document.getElementById("home").style.display="none";document.getElementById("workspace").classList.add("visible");const frame=document.getElementById("appFrame");if(frame.src!==app.url)frame.src=app.url;setActive(key==="contractor"?"contractorNav":key==="work"?"workNav":key==="logbook"?"logbookNav":key==="cctv"?"cctvNav":key==="vehicle"?"vehicleNav":"patrolNav")}
+function openApp(key){const app=apps[key];if(!app)return;if(!portalUserProfile){portalShowLogin("กรุณาเข้าสู่ระบบจาก Portal ก่อน");return}if(key==="contractor"&&!contractorAuthReady){alert("บัญชี Contractor ของผู้ใช้นี้ยังไม่สามารถเชื่อมต่ออัตโนมัติได้ กรุณาให้ผู้ดูแลตรวจสอบบัญชีใน Contractor Registration");return}document.getElementById("home").style.display="none";document.getElementById("workspace").classList.add("visible");const frame=document.getElementById("appFrame");if(frame.src!==app.url)frame.src=app.url;setActive(key==="contractor"?"contractorNav":key==="work"?"workNav":key==="logbook"?"logbookNav":key==="cctv"?"cctvNav":key==="vehicle"?"vehicleNav":key==="users"?"userNav":"patrolNav")}
 function showHome(){if(!portalUserProfile){portalShowLogin();return}document.getElementById("workspace").classList.remove("visible");document.getElementById("home").style.display="block";setActive("homeNav");loadDailySummary()}
 function updateSummaryPrintDate(){const value=document.getElementById("summaryDate").value;const el=document.getElementById("summaryDatePrint");if(el&&value){const [y,m,d]=value.split("-");el.textContent=d+"/"+m+"/"+y.slice(-2)}}
 (function(){const d=new Date();const bangkok=new Date(d.toLocaleString("en-US",{timeZone:"Asia/Bangkok"}));document.getElementById("summaryDate").value=[bangkok.getFullYear(),String(bangkok.getMonth()+1).padStart(2,"0"),String(bangkok.getDate()).padStart(2,"0")].join("-");updateSummaryPrintDate();document.getElementById("summaryDate").addEventListener("change",()=>{updateSummaryPrintDate();loadDailySummary()})})();
