@@ -80,6 +80,40 @@ const roles=[
 const shifts=[{id:"morning",label:"Morning",time:"07:00–15:00"},{id:"afternoon",label:"Afternoon",time:"15:00–23:00"},{id:"night",label:"Night",time:"23:00–07:00"}];
 const defaultDepts=["ไม่ระบุ","Front Office","Security","Engineering","SCT Commander","MOD"];
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+
+const sourceStaff=[
+["K.Amonsak Phonsep(Ne)","063 009 5239","Photo 11"],
+["K.Atsadawut Putthawong(View)","062 473 2624",""],
+["K.Chaiwat Tiansuwan(K.Am)","",""],
+["K.Chanchon Juntarakuntee(K.Dom)","097 169 7814",""],
+["K.Jitsupong Sawangsai(Toey)","096 813 1296",""],
+["K.Kanitta Wongkaewphotong(K.Jane)","096 180 0766",""],
+["K.Kiatampon Tiptemeekul(K.Arm)","080 514 6552",""],
+["K.Kittichai Jantamit(Art)","065 229 3794",""],
+["K.Kritiya Khumduang(K.Prim)","094 496 0806",""],
+["K.Lilith Chachamnan(Koy)","084 160 6905",""],
+["K.Mantana Cowsakul(Nan)","092 591 2855",""],
+["K.Nattawut Phromrak(K.Sam)","080 565 3161",""],
+["K.Poramet Wichaindee(K.Earth)","061 984 0007",""],
+["K.Prawin Praprakhin (Nay)","064 581 3440",""],
+["K.Sakchai Payomhom(Jinh)","083 113 0540",""],
+["K.Sarawut Kalhaphan(K.Noy)","091 698 9529",""],
+["K.Sirinuch Arbngoen(K.Pui)","086 088 8252",""],
+["K.Sirirat Rueanjai(K.If)","063 113 9542",""],
+["K.Sudarat Phanchai(K.king)","065 938 8556",""],
+["K.Sunisa Nualkaew(K.sai)","064 197 9992",""],
+["K.Thanakorn Pattanasirimakorn(K.Deaw)","095 490 3525",""],
+["K.Thiraya Nillaorsri(K.Bam)","065 414 6253",""],
+["K.Vittaya Ketkaew(Boy)","080 641 1933",""],
+["K.Waritsara Phonlar(Ying)","088 581 7315",""],
+["K.Wittanapon Thanwarawat(K.Karn)","096 649 8284",""]
+].map((x,i)=>({id:"src"+String(i+1).padStart(2,"0"),name:x[0],phone:x[1],photoId:x[2],dept:"ไม่ระบุ",role:"all",photo:""}));
+const sourceCharts={"2026-12-13":{
+morning:{front:"src24",security:"",engineer:"src01",sct:"src21",mod:"src19"},
+afternoon:{front:"src09",security:"src25",engineer:"src13",sct:"src21",mod:"src19"},
+night:{front:"src08",security:"",engineer:"src02",sct:"src21",mod:""}
+}};
+
 let staff=read("ert_demo_staff",null);
 let charts=read("ert_demo_charts",null);
 if(!Array.isArray(staff)){staff=sourceStaff;localStorage.setItem("ert_demo_staff",JSON.stringify(staff));}
