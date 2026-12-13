@@ -56,17 +56,17 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}
   <div><label>เบอร์โทรศัพท์</label><input id="staffPhone" placeholder="เบอร์โทรศัพท์"></div>
   <div><label>แผนก</label><select id="staffDept"></select></div>
   <div><label>ตำแหน่ง ERT</label><select id="staffRole"></select></div>
-  <div class="wide"><label>รูปพนักงาน</label><input id="staffPhoto" type="file" accept="image/*"></div>
+  <div><label>Photo ID (จาก Photo Library)</label><input id="staffPhotoId" placeholder="เช่น Photo 11"></div><div class="wide"><label>รูปพนักงาน (อัปโหลดเพื่อแสดงในหน้า Portal)</label><input id="staffPhoto" type="file" accept="image/*"></div>
   <div class="form-actions"><button class="success" id="addStaff">เพิ่มพนักงาน</button><button class="secondary hidden" id="cancelEdit">ยกเลิกแก้ไข</button></div>
  </div>
- <div class="note">ระยะทดลอง: รายชื่อและรูปที่เพิ่มในหน้านี้จะอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ยังไม่ได้เชื่อมฐานข้อมูลกลาง Supabase</div>
- <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>รูป</th><th>ชื่อพนักงาน</th><th>เบอร์โทร</th><th>แผนก</th><th>ตำแหน่ง ERT</th><th>จัดการ</th></tr></thead><tbody id="staffRows"></tbody></table></div>
+ <div class="note">ระยะทดลอง: รายชื่อ 25 คนถูกนำเข้าจาก Excel แล้ว แผนกไม่ได้ระบุไว้ในไฟล์จึงตั้งเป็น “ไม่ระบุ” และยังเลือกได้ทุกตำแหน่ง ข้อมูลที่แก้ไขในหน้านี้ยังอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
+ <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>รูป</th><th>ชื่อพนักงาน</th><th>เบอร์โทร</th><th>แผนก</th><th>ตำแหน่ง ERT</th><th>Photo ID</th><th>จัดการ</th></tr></thead><tbody id="staffRows"></tbody></table></div>
 </section>
 <section class="panel">
  <div class="panel-head"><h2>สรุปการจัดเวร</h2><button class="outline" id="previewBtn">ดูตัวอย่างสรุป</button></div>
  <div class="preview-grid" id="previewGrid"></div>
 </section>
-<div class="note"><b>หมายเหตุ:</b> หน้านี้เป็นเวอร์ชันทดลองระบบเลือกพนักงานและรูปภาพ ยังไม่สร้าง PDF เพื่อรอใช้ไฟล์ ERT Chart ต้นฉบับเป็นแม่แบบ และยังไม่เชื่อมฐานข้อมูลกลาง</div>
+<div class="note"><b>หมายเหตุ:</b> นำเข้ารายชื่อ 25 คนจาก Employee Database ในไฟล์ ERTChart_December_Prototype.xlsx แล้ว พร้อมข้อมูลเวรวันที่ 13 Dec 2026 ตามแผ่นงานต้นฉบับ รูป Photo 11 จับคู่กับ K.Amonsak ตามที่ยืนยันไว้ ส่วน Photo ID อื่นยังรอจับคู่ และยังไม่สร้าง PDF จนกว่าจะทำแม่แบบให้ตรงต้นฉบับ</div>
 <footer>HOTEL SECURITY MANAGEMENT SYSTEM · ERT CHART MODULE</footer>
 </main>
 <script>
@@ -78,22 +78,24 @@ const roles=[
  {id:"mod",label:"MOD",dept:"MOD"}
 ];
 const shifts=[{id:"morning",label:"Morning",time:"07:00–15:00"},{id:"afternoon",label:"Afternoon",time:"15:00–23:00"},{id:"night",label:"Night",time:"23:00–07:00"}];
-const defaultDepts=["Front Office","Security","Engineering","SCT Commander","MOD"];
+const defaultDepts=["ไม่ระบุ","Front Office","Security","Engineering","SCT Commander","MOD"];
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-let staff=read("ert_demo_staff",[]);
-let charts=read("ert_demo_charts",{});
+let staff=read("ert_demo_staff",null);
+let charts=read("ert_demo_charts",null);
+if(!Array.isArray(staff)){staff=sourceStaff;localStorage.setItem("ert_demo_staff",JSON.stringify(staff));}
+if(!charts){charts=sourceCharts;localStorage.setItem("ert_demo_charts",JSON.stringify(charts));}
 let departments=read("ert_demo_departments",defaultDepts);
 let editingId=null,selectedPhotos={};
 const $=id=>document.getElementById(id);
 function localDate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
-$("chartDate").value=localDate();
+$("chartDate").value=charts["2026-12-13"]?"2026-12-13":localDate();
 function saveLocal(){localStorage.setItem("ert_demo_staff",JSON.stringify(staff));localStorage.setItem("ert_demo_charts",JSON.stringify(charts));localStorage.setItem("ert_demo_departments",JSON.stringify(departments))}
 function getChart(){return charts[$("chartDate").value]||{}}
 function currentPerson(shift,role){return getChart()?.[shift]?.[role]||""}
 function personById(id){return staff.find(p=>p.id===id)}
 function renderSlots(){
  shifts.forEach(sh=>{const grid=$("grid-"+sh.id);grid.innerHTML="";
- roles.forEach(role=>{const selected=currentPerson(sh.id,role.id);const options=staff.filter(p=>p.role===role.id||p.dept===role.dept).sort((a,b)=>a.name.localeCompare(b.name));
+ roles.forEach(role=>{const selected=currentPerson(sh.id,role.id);const options=staff.filter(p=>p.role==="all"||p.role===role.id||p.dept===role.dept).sort((a,b)=>a.name.localeCompare(b.name));
  const card=document.createElement("article");card.className="person-card";
  const title=document.createElement("div");title.className="role";title.textContent=role.label;card.append(title);
  const body=document.createElement("div");body.className="body";const select=document.createElement("select");select.setAttribute("aria-label",role.label);select.innerHTML='<option value="">— เลือกพนักงาน —</option>'+options.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join("");select.value=selected;
@@ -107,19 +109,19 @@ function renderPerson(shift,role,body,id){body.querySelector(".person")?.remove(
  if(!p){}else{}body.append(wrap)
 }
 function renderDepartments(){const sel=$("staffDept");sel.innerHTML=departments.map(d=>'<option>'+escapeHtml(d)+'</option>').join("")}
-function renderRoles(){ $("staffRole").innerHTML=roles.map(r=>'<option value="'+r.id+'">'+escapeHtml(r.label)+'</option>').join("")}
-function renderStaff(){const body=$("staffRows");body.innerHTML="";if(!staff.length){body.innerHTML='<tr><td colspan="6" class="empty">ยังไม่มีรายชื่อพนักงาน — เพิ่มรายชื่อทดลองได้ด้านบน</td></tr>';return}
+function renderRoles(){ $("staffRole").innerHTML='<option value="all">เลือกได้ทุกตำแหน่ง</option>'+roles.map(r=>'<option value="'+r.id+'">'+escapeHtml(r.label)+'</option>').join("")}
+function renderStaff(){const body=$("staffRows");body.innerHTML="";if(!staff.length){body.innerHTML='<tr><td colspan="7" class="empty">ยังไม่มีรายชื่อพนักงาน — เพิ่มรายชื่อทดลองได้ด้านบน</td></tr>';return}
  staff.forEach(p=>{const tr=document.createElement("tr");const photo=document.createElement("td");if(p.photo){const img=document.createElement("img");img.className="mini-photo";img.src=p.photo;photo.append(img)}else photo.textContent="—";
- const vals=[p.name,p.phone||"—",p.dept,roles.find(r=>r.id===p.role)?.label||"—"];tr.append(photo,...vals.map(v=>{const td=document.createElement("td");td.textContent=v;return td}));
+ const vals=[p.name,p.phone||"—",p.dept,roles.find(r=>r.id===p.role)?.label||(p.role==="all"?"เลือกได้ทุกตำแหน่ง":"—"),p.photoId||"ยังไม่จับคู่"];tr.append(photo,...vals.map(v=>{const td=document.createElement("td");td.textContent=v;return td}));
  const actions=document.createElement("td");const edit=document.createElement("button");edit.className="secondary";edit.textContent="แก้ไข";edit.onclick=()=>editStaff(p.id);const del=document.createElement("button");del.className="danger";del.textContent="ลบ";del.style.marginLeft="5px";del.onclick=()=>deleteStaff(p.id);actions.append(edit,del);tr.append(actions);body.append(tr)})
 }
 function renderPreview(){const grid=$("previewGrid");grid.innerHTML="";shifts.forEach(sh=>{const box=document.createElement("div");box.className="preview-shift";const h=document.createElement("h3");h.textContent=sh.label+" · "+sh.time;box.append(h);roles.forEach(role=>{const p=personById(currentPerson(sh.id,role.id));const line=document.createElement("p");line.textContent=role.label+": "+(p?p.name:"—");box.append(line)});grid.append(box)})}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function clearForm(){editingId=null;["staffName","staffPhone"].forEach(id=>$(id).value="");$("staffPhoto").value="";$("addStaff").textContent="เพิ่มพนักงาน";$("cancelEdit").classList.add("hidden")}
-function editStaff(id){const p=personById(id);if(!p)return;editingId=id;$("staffName").value=p.name;$("staffPhone").value=p.phone||"";$("staffDept").value=p.dept;$("staffRole").value=p.role;$("addStaff").textContent="บันทึกการแก้ไข";$("cancelEdit").classList.remove("hidden");$("staffPanel").scrollIntoView({behavior:"smooth",block:"start"})}
+function clearForm(){editingId=null;["staffName","staffPhone","staffPhotoId"].forEach(id=>$(id).value="");$("staffPhoto").value="";$("addStaff").textContent="เพิ่มพนักงาน";$("cancelEdit").classList.add("hidden")}
+function editStaff(id){const p=personById(id);if(!p)return;editingId=id;$("staffName").value=p.name;$("staffPhone").value=p.phone||"";$("staffDept").value=p.dept;$("staffRole").value=p.role;$("staffPhotoId").value=p.photoId||"";$("addStaff").textContent="บันทึกการแก้ไข";$("cancelEdit").classList.remove("hidden");$("staffPanel").scrollIntoView({behavior:"smooth",block:"start"})}
 function deleteStaff(id){const p=personById(id);if(!p||!confirm("ลบ "+p.name+" ออกจากรายชื่อทดลองหรือไม่?"))return;staff=staff.filter(x=>x.id!==id);Object.values(charts).forEach(day=>Object.values(day).forEach(shift=>Object.keys(shift).forEach(k=>{if(shift[k]===id)shift[k]=""})));saveLocal();renderStaff();renderSlots();renderPreview()}
 async function photoData(file){if(!file)return "";if(!file.type.startsWith("image/"))throw new Error("กรุณาเลือกไฟล์รูปภาพ");const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=data});const scale=Math.min(1,500/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);return canvas.toDataURL("image/jpeg",.78)}
-$("addStaff").onclick=async()=>{const name=$("staffName").value.trim();if(!name){alert("กรุณากรอกชื่อพนักงาน");return}try{const photo=await photoData($("staffPhoto").files[0]);const old=editingId?personById(editingId):null;const p={id:editingId||("p"+Date.now()),name,phone:$("staffPhone").value.trim(),dept:$("staffDept").value,role:$("staffRole").value,photo:photo||old?.photo||""};if(editingId)staff=staff.map(x=>x.id===editingId?p:x);else staff.push(p);saveLocal();clearForm();renderStaff();renderSlots();renderPreview()}catch(e){alert(e.message||"ไม่สามารถอ่านรูปภาพได้")}}
+$("addStaff").onclick=async()=>{const name=$("staffName").value.trim();if(!name){alert("กรุณากรอกชื่อพนักงาน");return}try{const photo=await photoData($("staffPhoto").files[0]);const old=editingId?personById(editingId):null;const p={id:editingId||("p"+Date.now()),name,phone:$("staffPhone").value.trim(),dept:$("staffDept").value,role:$("staffRole").value,photoId:$("staffPhotoId").value.trim(),photo:photo||old?.photo||""};if(editingId)staff=staff.map(x=>x.id===editingId?p:x);else staff.push(p);saveLocal();clearForm();renderStaff();renderSlots();renderPreview()}catch(e){alert(e.message||"ไม่สามารถอ่านรูปภาพได้")}}
 $("cancelEdit").onclick=clearForm;
 $("manageBtn").onclick=()=>{$("staffPanel").classList.toggle("hidden");$("staffPanel").scrollIntoView({behavior:"smooth",block:"start"})};
 $("closeManage").onclick=()=>$("staffPanel").classList.add("hidden");
