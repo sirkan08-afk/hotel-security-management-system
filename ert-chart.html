@@ -16,7 +16,7 @@ main{max-width:1400px;margin:0 auto;padding:22px 24px 40px}
 button{border:0;border-radius:8px;padding:10px 14px;font:700 13px Arial,"Noto Sans Thai",sans-serif;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#e8eef4;color:#1d4668}.success{background:#16845b;color:white}.danger{background:#fff0ef;color:#a52820}.outline{background:#fff;border:1px solid #cbd5df;color:#334155}.toolbar .spacer{flex:1}
 .status{font-size:12px;color:#64748b}.status strong{color:#16845b}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{background:#e7edf3;color:#36536d}.tab.active{background:#1d4668;color:white}
-.shift-panel{display:none}.shift-panel.active{display:block}
+.shift-panel{display:block;margin:18px 0 24px}.shift-panel.active{display:block}
 .shift-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px}.shift-head h2{font-size:18px;margin:0}.shift-time{font-size:12px;color:#64748b}
 .roster-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .person-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
@@ -46,12 +46,7 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}
  <button class="primary" id="saveBtn">บันทึก ERT Chart</button>
 </div>
 <div class="status" id="statusLine">เลือกวันที่และกำหนดพนักงานประจำแต่ละกะได้ ระบบทดลองนี้เก็บข้อมูลไว้ในเบราว์เซอร์เครื่องนี้</div>
-<div class="tabs" role="tablist">
- <button class="tab active" data-shift="morning">Morning · 07:00–15:00</button>
- <button class="tab" data-shift="afternoon">Afternoon · 15:00–23:00</button>
- <button class="tab" data-shift="night">Night · 23:00–07:00</button>
-</div>
-<section class="shift-panel active" id="morning"><div class="shift-head"><h2>Morning Shift</h2><span class="shift-time">07:00 – 15:00</span></div><div class="roster-grid" id="grid-morning"></div></section>
+<section class="shift-panel" id="morning"><div class="shift-head"><h2>Morning Shift</h2><span class="shift-time">07:00 – 15:00</span></div><div class="roster-grid" id="grid-morning"></div></section>
 <section class="shift-panel" id="afternoon"><div class="shift-head"><h2>Afternoon Shift</h2><span class="shift-time">15:00 – 23:00</span></div><div class="roster-grid" id="grid-afternoon"></div></section>
 <section class="shift-panel" id="night"><div class="shift-head"><h2>Night Shift</h2><span class="shift-time">23:00 – 07:00</span></div><div class="roster-grid" id="grid-night"></div></section>
 <section class="panel hidden" id="staffPanel">
@@ -131,7 +126,6 @@ $("closeManage").onclick=()=>$("staffPanel").classList.add("hidden");
 $("saveBtn").onclick=()=>{const date=$("chartDate").value;if(!date){alert("กรุณาเลือกวันที่");return}saveLocal();$("statusLine").innerHTML='บันทึกข้อมูลทดลองของวันที่ <strong>'+date+'</strong> แล้วในเบราว์เซอร์นี้';};
 $("chartDate").onchange=()=>{renderSlots();renderPreview();$("statusLine").textContent="กำลังแสดง ERT Chart วันที่ "+$("chartDate").value+(charts[$("chartDate").value]?" · พบข้อมูลที่เคยบันทึกไว้":" · ยังไม่มีข้อมูลที่บันทึกไว้")};
 $("previewBtn").onclick=()=>{$("previewGrid").scrollIntoView({behavior:"smooth",block:"center"})};
-document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".shift-panel").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.shift))});
 renderDepartments();renderRoles();renderStaff();renderSlots();renderPreview();
 </script>
 </body></html>
