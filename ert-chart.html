@@ -116,8 +116,9 @@ night:{front:"src08",security:"",engineer:"src02",sct:"src21",mod:""}
 
 let staff=read("ert_demo_staff",null);
 let charts=read("ert_demo_charts",null);
-if(!Array.isArray(staff)){staff=sourceStaff;localStorage.setItem("ert_demo_staff",JSON.stringify(staff));}
+if(!Array.isArray(staff)||staff.length===0){staff=sourceStaff;localStorage.setItem("ert_demo_staff",JSON.stringify(staff));}
 if(!charts){charts=sourceCharts;localStorage.setItem("ert_demo_charts",JSON.stringify(charts));}
+else if(!charts["2026-12-13"]){charts={...sourceCharts,...charts};localStorage.setItem("ert_demo_charts",JSON.stringify(charts));}
 let departments=read("ert_demo_departments",defaultDepts);
 let editingId=null,selectedPhotos={};
 const $=id=>document.getElementById(id);
