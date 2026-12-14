@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="th"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover">
+<meta name="theme-color" content="#10243a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Security Portal"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg"><title>Hotel Security Management System</title>
+<style>
+:root{--navy:#10243a;--blue:#1d4668;--bg:#f2f5f8;--line:#e1e7ed;--muted:#718096;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:var(--bg);color:#172b3d}
+html,body{width:100%;height:100%;min-height:100%;margin:0}body{overflow:hidden}.app{width:100%;height:100vh;height:100dvh;min-height:0;display:grid;grid-template-columns:245px minmax(0,1fr);overflow:hidden}.side{background:var(--navy);color:white;padding:22px 15px;display:flex;flex-direction:column;gap:18px}
+.brand{padding:6px 10px 18px;border-bottom:1px solid #ffffff25}.brand b{display:block;letter-spacing:.5px}.brand small{color:#b9c9d8}
+.navlabel{font-size:10px;color:#91a8bc;letter-spacing:1px}nav{display:grid;gap:6px}nav button{border:0;background:transparent;text-align:left;color:#dce7f0;padding:11px;border-radius:8px;font-size:13px;cursor:pointer}nav button.active,nav button:hover{background:#ffffff1b;color:#fff}
+.sidebar-bottom{margin-top:auto;display:grid;gap:13px}.portal-sidebar-account{border-top:1px solid #ffffff25;padding:14px 4px 2px;display:grid;gap:8px;min-width:0}.portal-sidebar-name{font-size:12px;font-weight:700;color:#fff;line-height:1.5;overflow-wrap:anywhere}.portal-sidebar-status{font-size:10px;color:#9eb5c9;line-height:1.4}.sidebar-logout{width:100%;padding:9px 10px;border:1px solid #ffffff35;border-radius:8px;background:#ffffff12;color:#fff;font-size:12px;font-weight:700;cursor:pointer}.sidebar-logout:hover{background:#ffffff25}.foot{color:#91a8bc;font-size:10px;line-height:1.6;border-top:1px solid #ffffff18;padding:11px 4px 0}.main{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.content{padding:28px;max-width:1450px;margin:0 auto;width:100%;min-width:0;overflow:auto;overscroll-behavior:contain}h1{font-size:25px;margin:0 0 6px}.sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+.hero{background:linear-gradient(120deg,#10243a,#1d4668);color:white;padding:25px;border-radius:15px;margin-bottom:20px}.hero h1{font-size:24px}.hero p{color:#d5e1eb;margin:8px 0 0;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:20px;box-shadow:0 2px 8px #10243a08;display:flex;flex-direction:column;min-height:220px}
+.icon{width:45px;height:45px;border-radius:11px;background:#eaf0f6;display:grid;place-items:center;font-size:23px;margin-bottom:15px}.card h2{font-size:17px;margin:0 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.65;margin:0 0 17px;flex:1}
+.open{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:white;text-decoration:none;border:0;border-radius:8px;padding:11px 14px;font-size:13px;font-weight:bold;cursor:pointer}.open:hover{filter:brightness(1.12)}
+.status{font-size:10px;color:var(--green);margin-bottom:9px}.section{font-size:16px;margin:25px 0 12px}.report-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);padding:14px;border-radius:12px;margin:16px 0}.report-toolbar label{font-size:12px;color:var(--muted)}.report-toolbar input{padding:9px;border:1px solid var(--line);border-radius:7px;font:inherit}.report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.report-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}.report-card h3{font-size:15px;margin:0 0 8px}.report-card p{font-size:14px;color:#425466;line-height:1.85;margin:0}
+.report-card{border-top:4px solid #64748b;min-height:220px;padding:20px 22px}
+.report-card:nth-child(1){border-top-color:#2563eb}.report-card:nth-child(2){border-top-color:#7c3aed}.report-card:nth-child(3){border-top-color:#0f766e}
+.report-card h3{font-size:17px;margin:0 0 12px}
+.report-card b{font-size:22px;font-weight:800;color:#142b43;font-variant-numeric:tabular-nums}
+.metric-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #edf1f5}
+.metric-line:last-child{border-bottom:0}
+.permit-status-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;font-size:12px}
+.permit-status-list span{padding:6px 9px;border-radius:7px;background:#eef2ff;color:#3730a3;font-weight:700}
+.permit-status-list .approved{background:#dcfce7;color:#166534}.permit-status-list .rejected{background:#fee2e2;color:#991b1b}.permit-status-list .under_review,.permit-status-list .submitted{background:#fef3c7;color:#92400e}.permit-status-list .closed{background:#e2e8f0;color:#334155}
+.metric-line span{font-size:13px;color:#536579}
+.metric-line.good b,.status-good{color:#15803d!important}.metric-line.warn b,.status-warn{color:#b45309!important}.metric-line.bad b,.status-bad{color:#b91c1c!important}
+.state-pill{display:inline-block;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700}
+.state-good{background:#dcfce7;color:#166534}.state-warn{background:#fef3c7;color:#92400e}.state-bad{background:#fee2e2;color:#991b1b}
+.system-section{margin-top:18px}.system-section>.report-card{margin:0 0 14px;min-height:0;box-shadow:none}.subheading{font-size:13px;margin:14px 0 8px;color:#334155}.round-summary{margin:0 0 14px}.round-summary table{width:100%;border-collapse:collapse;font-size:13px}.round-summary th,.round-summary td{border:1px solid var(--line);padding:10px 9px;text-align:center;white-space:nowrap}.round-summary th{background:#f4f7fa;color:#334155}.round-summary td:first-child,.round-summary th:first-child{text-align:left;font-weight:700}.round-summary .normal{color:#15803d;font-weight:800}.round-summary .abnormal{color:#b91c1c;font-weight:800}.round-summary .inaccessible{color:#b45309;font-weight:800}.round-summary .total{font-weight:800;color:#142b43}.round-block{margin:10px 0}.round-block h3{font-size:14px}.round-block p{margin:6px 0;color:#64748b;font-size:12px}.detail-section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;break-inside:avoid}.detail-section h2{font-size:15px;margin:0 0 10px}.table-wrap{overflow-x:auto}table.detail-table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}table.detail-table th,table.detail-table td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}table.detail-table th{background:#f4f7fa}.round-block{border:1px solid var(--line);border-radius:9px;padding:10px;margin:10px 0;break-inside:avoid}.round-block h3{font-size:13px;margin:0 0 8px}.pending{display:inline-block;font-size:10px;color:#8a6418;background:#fff5d9;padding:5px 8px;border-radius:20px;margin-bottom:10px}.report-note{margin-top:16px;padding:14px;background:#f7f9fb;border:1px solid var(--line);border-radius:10px;font-size:12px;line-height:1.7;color:#536579}.overview-report{margin-top:30px;padding:0}.note{background:#fff8e8;border:1px solid #f0dfb8;border-radius:9px;padding:13px 15px;font-size:12px;color:#795b1a;line-height:1.7;margin-top:18px}
+#workspace{display:none;flex:1 1 0;min-width:0;min-height:0;height:0;background:#e9eef3;overflow:hidden}#workspace.visible{display:flex;flex-direction:column}iframe{display:block;flex:1 1 auto;border:0;width:100%;max-width:100%;height:auto;min-height:0;min-width:0;background:#fff;touch-action:pan-x pan-y}
+@media(max-width:850px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.side{min-width:0;padding:8px 10px;gap:7px}.brand{padding:2px 6px 7px}.brand b{font-size:14px}.brand small{font-size:11px}nav{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;max-width:100%;padding-bottom:3px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}nav button{flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:12px}.navlabel,.foot{display:none}.sidebar-bottom{margin-top:2px;display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff25;padding-top:6px}.portal-sidebar-account{border:0;padding:0;display:flex;align-items:center;gap:8px;flex:1;min-width:0}.portal-sidebar-name{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.portal-sidebar-status{font-size:9px;white-space:nowrap}.sidebar-logout{width:auto;flex:0 0 auto;padding:7px 10px;font-size:10px}.main{min-height:0}.top{height:42px;min-height:42px;padding:0 12px;font-size:12px}.top small{font-size:10px}.content{padding:12px;max-width:none;margin:0}.grid,.report-grid{grid-template-columns:minmax(0,1fr)}#workspace{min-width:0;min-height:0;height:auto;flex:1 1 0}iframe{width:100%;min-width:0;min-height:0;height:auto;flex:1 1 auto}}
+ .period-btn{background:#e8eef4;color:#1d4668}.period-btn.active{background:#1d4668;color:#fff}.period-toolbar{align-items:center}.period-toolbar strong{font-size:12px;color:#536579}@media(max-width:520px){.period-toolbar{gap:7px}.period-toolbar .open{padding:8px 10px}} .cctv-issue-row td.cctv-status-cell{background:#dc2626!important;color:#fff!important;font-weight:800;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.3/html2pdf.bundle.min.js"></script>
+<style>.summary-brand{display:flex;align-items:center;gap:12px;min-width:0}.summary-brand img{width:58px;height:62px;object-fit:contain;display:block}.summary-brand h1{margin:0}@media print{.summary-brand{display:flex!important;align-items:center!important;gap:10px!important}.summary-brand img{width:52px!important;height:56px!important;object-fit:contain!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}.summary-brand h1{font-size:18px!important;white-space:nowrap!important}}@media(max-width:520px){.summary-brand img{width:44px;height:48px}.summary-brand h1{font-size:19px}}.summary-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.summary-heading h1{margin:0}.summary-date-area{display:flex;align-items:center;justify-content:flex-end;gap:8px}.patrol-signoff{display:none}.signoff-line{width:220px;max-width:55%;border-bottom:1px solid #64748b;margin:0 0 8px auto}.signoff-label,.signoff-role,.signoff-name{text-align:right;font-size:12px;color:#334155}.signoff-name{font-weight:700;font-size:14px;color:#172b3d}.signoff-role{color:#64748b}@media print{.summary-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:12px!important}.summary-heading h1{font-size:18px!important;white-space:nowrap!important}.summary-date-area{margin-left:auto!important;justify-content:flex-end!important}.summary-date-label,#summaryDate{display:none!important}.summary-date-print{display:inline!important;font-size:12px!important;font-weight:600!important;color:#172b3d!important;white-space:nowrap!important}.report-toolbar{display:none!important}.report-note{display:none!important}.patrol-signoff{display:block!important;margin-top:8px!important;padding-top:6px!important;break-inside:auto!important;page-break-inside:auto!important}.signoff-line{margin-left:auto!important;margin-bottom:4px!important}}.summary-date-print{display:none}@media print{#summaryDate{display:none!important}.summary-date-print{display:inline!important;font-size:12px;color:#172b3d;font-weight:600}.report-toolbar{gap:8px!important}.system-section>h2{break-after:avoid!important;page-break-after:avoid!important}.system-section>.report-card{break-before:avoid!important;page-break-before:avoid!important;break-inside:avoid!important;page-break-inside:avoid!important}.system-section>.subheading{break-after:avoid!important;page-break-after:avoid!important}}@media print{html,body{width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}body{overflow:visible!important}.app,.main,.content{display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.side,.top,#summaryLogin,#summarySession,.report-toolbar button,#home>.hero,#home>.sub,#home>.grid,#home>.section{display:none!important}.content{max-width:none!important;margin:0!important;padding:0!important}.overview-report{display:block!important;width:100%!important;padding:0!important;margin:0!important}.detail-section,.system-section{display:block!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important}.report-card,.round-block{break-inside:avoid;page-break-inside:avoid}.detail-table tr{break-inside:avoid;page-break-inside:avoid}table{width:100%!important;border-collapse:collapse!important}thead{display:table-header-group}tfoot{display:table-footer-group}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+
+<style>
+.collapse-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;font-weight:800;cursor:pointer}
+.collapse-meta{display:inline-flex;align-items:center;gap:8px;color:#64748b;font-size:11px;font-weight:600;white-space:nowrap}
+.collapse-chevron{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#eef2f6;color:#334155;font-size:17px;transition:transform .18s ease}
+.collapse-toggle[aria-expanded="true"] .collapse-chevron{transform:rotate(180deg)}
+.collapse-toggle:focus-visible{outline:2px solid #2563eb;outline-offset:4px;border-radius:4px}
+.collapse-content[hidden]{display:none!important}
+@media print{.collapse-content[hidden],.collapse-content{display:block!important}.collapse-meta{display:none!important}}
+</style>
+<style>
+@page{size:A4 portrait;margin:12mm}
+@media print{
+ .system-section.print-page-break{break-before:page!important;page-break-before:always!important}
+ .system-section{break-inside:auto!important;page-break-inside:auto!important}
+}
+</style>
+
+<style>
+body.pdf-export{background:#fff!important;overflow:visible!important}
+body.pdf-export .app,body.pdf-export .main,body.pdf-export .content{display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+body.pdf-export .side,body.pdf-export .top,body.pdf-export #summaryLogin,body.pdf-export #summarySession,body.pdf-export .report-toolbar,body.pdf-export .report-note{display:none!important}
+body.pdf-export .content,body.pdf-export .overview-report{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
+body.pdf-export .summary-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;margin-bottom:12px!important}
+body.pdf-export .summary-date-label,body.pdf-export #summaryDate{display:none!important}
+body.pdf-export .summary-date-print{display:inline!important;font-size:12px!important;font-weight:600!important;color:#172b3d!important}
+body.pdf-export .system-section,body.pdf-export .detail-section{display:block!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important}
+body.pdf-export .collapse-content,body.pdf-export .collapse-content[hidden]{display:block!important}
+body.pdf-export .collapse-meta{display:none!important}
+body.pdf-export .pending,body.pdf-export .state-pill{display:none!important}
+body.pdf-export .system-section.print-page-break{break-before:page!important;page-break-before:always!important}
+body.pdf-export .report-card,body.pdf-export .round-block,body.pdf-export .detail-table tr{break-inside:avoid!important;page-break-inside:avoid!important}
+/* Keep all classified Logbook records visible in the PDF, including patrol and contractor entries. */
+body.pdf-export .patrol-signoff{display:block!important}
+/* Daily PDF: hide charts but keep the signed-in staff reporter visible. */
+body.pdf-export #summaryCharts{display:none!important}
+body.pdf-export #patrolSignoff{display:block!important;margin-top:12px!important;padding-top:8px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+body.pdf-export #logbookTableContent .table-wrap{overflow:visible!important;width:100%!important}
+body.pdf-export #logbookTableContent table.detail-table{width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:10px!important;line-height:1.45!important}
+body.pdf-export #logbookTableContent table.detail-table th:nth-child(1),body.pdf-export #logbookTableContent table.detail-table td:nth-child(1){width:7%!important}
+body.pdf-export #logbookTableContent table.detail-table th:nth-child(2),body.pdf-export #logbookTableContent table.detail-table td:nth-child(2){width:9%!important}
+body.pdf-export #logbookTableContent table.detail-table th:nth-child(3),body.pdf-export #logbookTableContent table.detail-table td:nth-child(3){width:19%!important}
+body.pdf-export #logbookTableContent table.detail-table th:nth-child(4),body.pdf-export #logbookTableContent table.detail-table td:nth-child(4){width:65%!important}
+body.pdf-export #logbookTableContent table.detail-table th,body.pdf-export #logbookTableContent table.detail-table td{display:table-cell!important;height:auto!important;padding:6px 7px!important;vertical-align:top!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;line-break:loose!important;line-height:1.5!important}
+body.pdf-export #logbookTableContent table.detail-table tr{height:auto!important}
+body.pdf-export #logbookTableContent table.detail-table td{font-family:"Noto Sans Thai","Sarabun",Arial,sans-serif!important;font-size:10px!important}
+body.pdf-export #logbookTableContent .logbook-message-text{display:block!important;position:static!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;white-space:pre-wrap!important;overflow:visible!important;overflow-wrap:normal!important;word-break:normal!important;line-break:loose!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;line-height:1.7!important;font-size:10px!important;letter-spacing:normal!important;transform:none!important;padding:0 0 2px!important}
+body.pdf-export #logbookTableContent table.detail-table tr,body.pdf-export #logbookTableContent table.detail-table td{height:auto!important;max-height:none!important}
+
+body.pdf-export{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style>
+
+<style>
+.chart-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px;min-width:0}
+.chart-panel h3{font-size:13px;margin:0 0 16px;color:#334155}
+.bar-chart{display:flex;align-items:stretch;gap:clamp(8px,2vw,22px);height:230px;padding:8px 8px 0;border-bottom:1px solid #cbd5e1;min-width:0}
+.bar-column{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+.bar-value{font-size:12px;font-weight:800;color:#172b3d;font-variant-numeric:tabular-nums;line-height:1.2;min-height:15px;white-space:nowrap}
+.bar-fill{width:min(54px,72%);min-height:0;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#4b91c7,#1d4668);transition:height .25s ease}
+.bar-label{font-size:11px;color:#536579;text-align:center;line-height:1.3;min-height:30px;overflow-wrap:anywhere}
+.trend-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.trend-chart{min-width:640px;gap:7px;height:210px}
+.trend-chart .bar-fill{width:min(24px,72%);background:linear-gradient(180deg,#34a879,#167451)}
+.trend-chart .bar-value{font-size:10px}
+.trend-chart .bar-label{font-size:10px;white-space:nowrap}
+@media(max-width:520px){.chart-panel{padding:12px}.bar-chart{gap:5px;height:200px;padding-left:2px;padding-right:2px}.bar-value{font-size:10px}.bar-label{font-size:9px}.trend-chart{min-width:760px}}
+</style>
+
+<style>
+#monthlyReport[hidden]{display:none!important}
+.monthly-report{background:#fff;color:#172b3d;font-family:"Noto Sans Thai","Sarabun",Arial,sans-serif;padding:2px}
+.monthly-report .month-head{position:relative;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:2px solid #1e4968;padding:4px 0 12px;margin-bottom:14px}.monthly-report .monthly-brand-logo{width:62px;height:62px;object-fit:contain;flex:0 0 62px}.monthly-report .monthly-brand-title{flex:1;text-align:center}.monthly-report .monthly-brand-title h1{margin:0 0 5px}
+.monthly-report .month-head h1{font-size:21px;margin:0 0 5px;color:#10243a}
+.monthly-report .month-head p{font-size:11px;margin:3px 0;color:#536579}
+.monthly-report h2{font-size:15px;margin:18px 0 8px;color:#10243a}
+.monthly-report h3{font-size:12px;margin:12px 0 7px;color:#334155}
+.monthly-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.monthly-kpi{border:1px solid #dbe3eb;border-top:3px solid #1d4668;border-radius:7px;padding:9px 10px;break-inside:avoid;page-break-inside:avoid}
+.monthly-kpi span{display:block;font-size:10px;color:#64748b;line-height:1.4}
+.monthly-kpi b{display:block;font-size:20px;color:#142b43;margin-top:4px;font-variant-numeric:tabular-nums}
+.monthly-section{margin-top:15px;break-inside:auto;page-break-inside:auto}
+.monthly-section>h2{border-bottom:1px solid #cbd5e1;padding-bottom:6px}
+.monthly-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px;line-height:1.45}
+.monthly-table th,.monthly-table td{border:1px solid #cbd5df;padding:6px 7px;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:normal;word-break:normal;line-break:loose}
+.monthly-table th{background:#f1f5f9;color:#334155;font-weight:700}
+.monthly-table tr{break-inside:avoid;page-break-inside:avoid}
+.monthly-text{white-space:pre-wrap;overflow-wrap:normal;word-break:normal;line-break:loose;max-width:100%;min-width:0}
+
+.monthly-event{border:1px solid #d6dee8;border-left:3px solid #b91c1c;border-radius:6px;padding:9px 10px;margin:8px 0;break-inside:avoid;page-break-inside:avoid}
+.monthly-event-meta{font-size:10px;color:#475569;margin-bottom:6px;line-height:1.5}
+.monthly-event-detail{font-size:10px;line-height:1.65;white-space:pre-wrap;overflow-wrap:normal;word-break:normal;line-break:loose}
+.monthly-empty{padding:12px;border:1px dashed #cbd5df;border-radius:6px;color:#64748b;font-size:11px;text-align:center}
+.monthly-cctv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}.monthly-cctv-stat{border:1px solid #dbe3eb;border-radius:6px;padding:8px;text-align:center}.monthly-cctv-stat b{display:block;font-size:17px;color:#b91c1c}.monthly-cctv-stat span{font-size:9px;color:#64748b}.monthly-cctv-table .cctv-no-work{background:#fee2e2;color:#991b1b;font-weight:800}.monthly-cctv-table .cctv-obstruct{background:#ffedd5;color:#9a3412;font-weight:800}
+.monthly-signoff{text-align:right;margin-top:22px;padding-top:9px;border-top:1px solid #94a3b8;font-size:10px;line-height:1.6}
+@media(max-width:700px){.monthly-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.monthly-table{min-width:660px}}
+body.monthly-pdf-export{background:#fff!important}
+body.monthly-pdf-export #monthlyReport{display:block!important;width:100%!important}
+body.monthly-pdf-export .monthly-report{padding:0!important}
+body.monthly-pdf-export .monthly-table th,body.monthly-pdf-export .monthly-table td{overflow-wrap:normal!important;word-break:normal!important;line-break:loose!important}
+</style>
+</head><body><style>.portal-login-screen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0b1b2c,#1d4668)}.portal-login-card{width:min(100%,430px);background:#fff;border-radius:18px;padding:30px;box-shadow:0 22px 60px #0004;display:grid;gap:12px}.portal-login-mark{font-size:11px;font-weight:800;letter-spacing:2px;color:#1d4668}.portal-login-card h1{font-size:23px;margin:0;color:#10243a}.portal-login-card p{font-size:13px;line-height:1.6;color:#64748b;margin:0 0 5px}.portal-login-card label{font-size:12px;font-weight:700;color:#334155}.portal-login-card input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}.portal-login-card button{margin-top:5px}.portal-login-card button:disabled{opacity:.6;cursor:wait}#portalLoginStatus{min-height:20px;font-size:12px;color:#b45309;line-height:1.5}.portal-login-screen[hidden]{display:none!important}</style>
+<section id="portalLoginScreen" class="portal-login-screen"><form class="portal-login-card" onsubmit="event.preventDefault();summaryLoginNow()"><div class="portal-login-mark">SECURITY PORTAL</div><h1>เข้าสู่ระบบ Security Department</h1><p>ใช้ User ID และ Password ชุดเดียว เพื่อเข้าใช้งานระบบทั้งหมดผ่าน Portal</p><label for="portalUserId">User ID</label><input id="portalUserId" autocomplete="username" autocapitalize="characters" placeholder="เช่น ADMIN001 หรืออีเมลเต็มสำหรับบัญชีเดิม" required><label for="portalPassword">Password</label><input id="portalPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required><button id="portalLoginButton" class="open" type="submit">เข้าสู่ระบบ</button><div id="portalLoginStatus" role="status"></div></form></section><div class="app" id="portalApp" style="display:none"><aside class="side">
+<div class="brand"><b>HOTEL SECURITY</b><small>MANAGEMENT SYSTEM</small></div>
+<div class="navlabel">MAIN MENU</div>
+<nav>
+<button id="homeNav" class="active" onclick="showHome()">▦ รายงานสรุปประจำวัน</button>
+<button id="contractorNav" onclick="openApp('contractor')">♙ Contractor Registration</button>
+<button id="workNav" onclick="openApp('work')">▤ Work Permit</button>
+<button id="patrolNav" onclick="openApp('patrol')">⌖ Security Patrol</button>
+<button id="cctvNav" onclick="openApp('cctv')">▣ CCTV Inspection</button>
+<button id="logbookNav" onclick="openApp('logbook')">▤ Security Logbook</button>
+<button id="vehicleNav" onclick="openApp('vehicle')">🚗 Employee Vehicle Registration</button>
+<button id="ertNav" onclick="openApp('ert')">🚨 ERT Chart</button>
+<button id="userNav" onclick="openApp('users')">♙ User Management</button>
+
+</nav>
+<div class="sidebar-bottom"><div class="portal-sidebar-account"><div class="portal-sidebar-name" id="portalUserLabel">ยังไม่ได้เข้าสู่ระบบ</div><div class="portal-sidebar-status" id="portalSystemStatus">รอเข้าสู่ระบบ</div><button class="sidebar-logout" type="button" onclick="portalLogout()">ออกจากระบบ</button></div><div class="foot">SECURITY DEPARTMENT<br>Central access portal · v1.1</div></div>
+</aside><main class="main">
+<section class="content" id="home">
+<section class="overview-report" id="reportPage">
+<div class="summary-heading"><div class="summary-brand"><img src="./1795254077344.jpg" alt="Khao Chi Chan Pattaya logo"><h1 id="summaryTitle">Security Reports</h1></div><div class="summary-date-area"><label for="summaryDate" class="summary-date-label" id="summaryDateLabel">วันที่อ้างอิง</label><input type="date" id="summaryDate"><span id="summaryDatePrint" class="summary-date-print"></span></div></div>
+<div class="report-toolbar period-toolbar"><strong>ประเภทรายงาน</strong><button class="open period-btn active" data-period="daily" onclick="setReportPeriod('daily')">Daily</button><button class="open period-btn" data-period="weekly" onclick="setReportPeriod('weekly')">Weekly</button><button class="open period-btn" data-period="monthly" onclick="setReportPeriod('monthly')">Monthly</button><span id="periodRange" style="font-size:12px;color:#64748b"></span></div>
+<div class="report-toolbar"><button class="open" onclick="loadDailySummary()">อัปเดตข้อมูลล่าสุด</button><button class="open" id="summaryPdfBtn" onclick="exportSummaryPdf()" disabled>Export PDF</button><button class="open" id="monthlyPdfBtn" onclick="exportMonthlySummaryPdf()" style="display:none" disabled>ดาวน์โหลด PDF รายเดือน</button><button class="open" id="summaryCsvBtn" onclick="exportSummaryCsv()" disabled>Export Excel (CSV)</button></div>
+<div class="report-toolbar" id="summaryLogin" style="display:none"></div>
+<div class="report-toolbar" id="summarySession" style="display:none"></div>
+<section class="detail-section" id="summaryCharts" style="margin-bottom:14px">
+ <h2 style="font-size:16px;margin:0 0 12px">กราฟสรุปผลการดำเนินงาน</h2>
+ <div class="chart-panel"><h3>จำนวนรายการแยกตามระบบ</h3><div id="categoryChart" class="bar-chart" aria-label="กราฟจำนวนรายการแยกตามระบบ"></div></div>
+</section>
+<section id="monthlyReport" hidden></section>
+<section class="detail-section system-section"><h2><button class="collapse-toggle" type="button" aria-expanded="false" aria-controls="contractorTableContent" onclick="toggleSummaryTable('contractorTableContent',this)"><span>Contractor Registration</span><span class="collapse-meta">กดเพื่อดูตาราง <span class="collapse-chevron">⌄</span></span></button></h2><article class="report-card"><span class="pending" id="contractorBadge">รอข้อมูล</span><h3>Contractor Summary</h3><div class="metric-line"><span>รายการเข้า</span><b id="contractorEntries">—</b></div><div class="metric-line"><span>จำนวนทีมงาน</span><b id="contractorTeam">—</b></div><div class="metric-line good"><span>ลงเวลาออกแล้ว</span><b id="contractorOut">—</b></div><div class="metric-line warn"><span>ยังอยู่ในพื้นที่</span><b id="contractorInside">—</b></div></article>
+<div class="collapse-content" id="contractorTableContent" hidden>
+<h3 class="subheading">Contractor Details</h3><div class="table-wrap"><table class="detail-table"><thead><tr><th>ลำดับ</th><th>ชื่อ-นามสกุล</th><th>บริษัท</th><th>แผนก</th><th>สถานที่ปฏิบัติงาน</th><th>ทะเบียนรถ</th><th>จำนวนทีม</th><th>เวลาเข้า</th><th>เวลาออก</th></tr></thead><tbody id="contractorDetailRows"><tr><td colspan="9">รอข้อมูล</td></tr></tbody></table></div></div></section>
+<section class="detail-section system-section"><h2><button class="collapse-toggle" type="button" aria-expanded="false" aria-controls="permitTableContent" onclick="toggleSummaryTable('permitTableContent',this)"><span>Work Permit</span><span class="collapse-meta">กดเพื่อดูตาราง <span class="collapse-chevron">⌄</span></span></button></h2><article class="report-card"><span class="pending" id="permitBadge">รอข้อมูล</span><h3>Work Permit Summary</h3><div class="metric-line"><span>ใบอนุญาตทั้งหมด</span><b id="permitTotal">—</b></div><div id="permitStatuses" class="permit-status-list">—</div></article>
+<div class="collapse-content" id="permitTableContent" hidden>
+<h3 class="subheading">รายการ Work Permit</h3><div class="table-wrap"><table class="detail-table"><thead><tr><th>ลำดับ</th><th>หมายเลข WP</th><th>ชื่องาน</th><th>สถานะ</th></tr></thead><tbody id="permitDetailRows"><tr><td colspan="4">รอข้อมูล</td></tr></tbody></table></div></div></section>
+<section class="detail-section system-section"><h2><button class="collapse-toggle" type="button" aria-expanded="false" aria-controls="patrolTableContent" onclick="toggleSummaryTable('patrolTableContent',this)"><span>Security Patrol</span><span class="collapse-meta">กดเพื่อดูตาราง <span class="collapse-chevron">⌄</span></span></button></h2><article class="report-card"><span class="pending" id="patrolBadge">รอข้อมูล</span><h3>Patrol Summary</h3><div class="metric-line"><span>จุดตรวจที่เปิดใช้งาน</span><b id="patrolPoints">—</b></div><div class="metric-line"><span>บันทึกผลตรวจ</span><b id="patrolChecks">—</b></div><div class="metric-line good"><span>ปกติ</span><b id="patrolNormal">—</b></div><div class="metric-line bad"><span>ผิดปกติ</span><b id="patrolAbnormal">—</b></div><div class="metric-line warn"><span>เข้าไม่ได้</span><b id="patrolInaccessible">—</b></div></article>
+<div class="collapse-content" id="patrolTableContent" hidden>
+<h3 class="subheading">สรุปรอบตรวจและรายละเอียด</h3><div id="patrolRoundDetails">รอข้อมูล</div></div></section>
+<section class="detail-section system-section"><h2><button class="collapse-toggle" type="button" aria-expanded="false" aria-controls="logbookTableContent" onclick="toggleSummaryTable('logbookTableContent',this)"><span>Security Logbook</span><span class="collapse-meta">กดเพื่อดูรายการ <span class="collapse-chevron">⌄</span></span></button></h2><article class="report-card"><span class="pending" id="logbookBadge">รอข้อมูล</span><h3>Logbook Daily Summary</h3><div class="metric-line bad"><span>เหตุการณ์ผิดปกติ</span><b id="logbookIncidentCount">—</b></div><div class="metric-line"><span>แจ้งเพื่อทราบ</span><b id="logbookInfoCount">—</b></div><div class="metric-line"><span>รายงานตรวจพื้นที่</span><b id="logbookPatrolCount">—</b></div><div class="metric-line"><span>รายงานงานผู้รับเหมา</span><b id="logbookContractorCount">—</b></div></article><div class="collapse-content" id="logbookTableContent" hidden><h3 class="subheading">รายงานสำคัญ Security Logbook</h3><div class="table-wrap"><table class="detail-table"><thead><tr><th>ลำดับ</th><th>เวลา</th><th>ประเภท</th><th>รายละเอียด</th></tr></thead><tbody id="logbookDetailRows"><tr><td colspan="4">รอข้อมูล</td></tr></tbody></table></div></div></section>
+<section class="detail-section system-section"><h2><button class="collapse-toggle" type="button" aria-expanded="false" aria-controls="cctvTableContent" onclick="toggleSummaryTable('cctvTableContent',this)"><span>CCTV Operations</span><span class="collapse-meta">กดเพื่อดู Recording Period History และกล้องที่มีปัญหา <span class="collapse-chevron">⌄</span></span></button></h2><article class="report-card"><span class="pending" id="cctvBadge">รอข้อมูล</span><h3>CCTV Daily Summary</h3><div class="metric-line"><span>กล้องทั้งหมด</span><b id="cctvTotal">—</b></div><div class="metric-line good"><span>Work / ทำงานปกติ</span><b id="cctvWork">—</b></div><div class="metric-line bad"><span>No Work</span><b id="cctvNoWork">—</b></div><div class="metric-line bad"><span>Obstruct</span><b id="cctvObstruct">—</b></div><div class="metric-line warn"><span>ยังไม่ตรวจ</span><b id="cctvUnchecked">—</b></div><div class="metric-line"><span>เวลาตรวจล่าสุด</span><b id="cctvLatestTime">—</b></div><div class="metric-line"><span>เหตุขัดข้องการบันทึกภาพ</span><b id="cctvIncidentCount">—</b></div></article><div class="collapse-content" id="cctvTableContent" hidden><h3 class="subheading">กล้องที่มีปัญหา — No Work / Obstruct</h3><div class="table-wrap"><table class="detail-table"><thead><tr><th>รหัสกล้อง</th><th>ชื่อกล้อง</th><th>NVR</th><th>การทำงาน</th><th>เวลาตรวจ</th><th>หมายเหตุ</th></tr></thead><tbody id="cctvProblemRows"><tr><td colspan="6">รอข้อมูล</td></tr></tbody></table></div><h3 class="subheading">Recording Period History</h3><div class="table-wrap"><table class="detail-table"><thead><tr><th>NVR</th><th>เริ่มบันทึก</th><th>สิ้นสุด</th><th>บันทึกโดย</th><th>หมายเหตุ</th></tr></thead><tbody id="cctvRecordingRows"><tr><td colspan="5">รอข้อมูล</td></tr></tbody></table></div><h3 class="subheading">Recording Incidents — ช่วงเวลาที่ภาพมีปัญหา</h3><div class="table-wrap"><table class="detail-table"><thead><tr><th>NVR</th><th>กล้อง</th><th>เริ่มมีปัญหา</th><th>สิ้นสุด</th><th>รายละเอียด</th><th>การแก้ไข</th></tr></thead><tbody id="cctvIncidentRows"><tr><td colspan="6">รอข้อมูล</td></tr></tbody></table></div></div></section>
+<div class="report-note screen-only" id="summaryStatus">กรุณาเข้าสู่ระบบด้วยบัญชีเจ้าหน้าที่ Work Permit (SEC001 / ADMIN001) เพื่อดูข้อมูลจริง ทั้งนี้ต้อง Deploy Edge Function และตั้งค่า Secrets ใน Supabase ก่อน</div><section class="patrol-signoff" id="patrolSignoff"><div class="signoff-line"></div><div class="signoff-label">ผู้รายงาน</div><div class="signoff-name" id="patrolReporterName">—</div><div class="signoff-role" id="patrolReporterId">Security Patrol</div></section>
+</section>
+</section>
+
+
+<section id="workspace">
+<iframe id="appFrame" title="Security application" allow="camera; microphone; geolocation; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</section>
+</main></div>
+<script>
+const apps={
+ contractor:{title:"Contractor Registration",url:"https://sirkan08-afk.github.io/contractor-app-/?v=20261210-photo-preview"},
+ work:{title:"Work Permit",url:"https://sirkan08-afk.github.io/Contactor-visitor/work-permit/"},
+ patrol:{title:"Security Patrol",url:"https://sirkan08-afk.github.io/Contactor-visitor/patrol/?v=20261210-latest-round-fix"},
+ cctv:{title:"CCTV Inspection Checklist",url:"https://sirkan08-afk.github.io/hotel-security-management-system/cctv-inspection.html?v=20261201-2"},
+ logbook:{title:"Security Logbook",url:"https://sirkan08-afk.github.io/Contactor-visitor/logbook/?v=20261122-fullpdf"},
+ vehicle:{title:"Employee Vehicle Registration",url:"./employee-vehicle-registration.html?view=security&v=17"},
+ ert:{title:"ERT Chart",url:"./ert-chart.html?v=3"},
+ users:{title:"User Management",url:"./user-management.html?v=1"}
+};
+function setActive(id){document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));document.getElementById(id).classList.add("active")}
+const SUMMARY_SUPABASE_URL="https://nldoneixnuapuzpeeznl.supabase.co";
+const SUMMARY_SUPABASE_KEY="sb_publishable_igE41YhbVSgCQijy3nTCPg_3C-PyGiI";
+const summaryDb=window.supabase?.createClient(SUMMARY_SUPABASE_URL,SUMMARY_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+let summaryPayload=null;
+let monthlyPayload=null;
+let summaryRefreshTimer=null;
+let summaryLoadVersion=0;
+let portalUserProfile=null;
+let contractorAuthReady=false;
+const CONTRACTOR_SUPABASE_URL="https://aclsqitjruccxkzjtxbl.supabase.co";
+const CONTRACTOR_SUPABASE_KEY="sb_publishable_46ffZxy1L4lJQv_Kgzmuzg_V97pFTuN";
+const CONTRACTOR_USER_EMAILS={ADMIN001:"admin001@contractor.local",SEC001:"sec001@contractor.local",SEC002:"sec002@contractor.local",SEC003:"sec003@contractor.local"};
+function contractorEmailForCode(code){return CONTRACTOR_USER_EMAILS[code]||String(code||"").toLowerCase()+"@contractor.com";}
+const contractorAuthDb=window.supabase?.createClient(CONTRACTOR_SUPABASE_URL,CONTRACTOR_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+function startSummaryAutoRefresh(){if(summaryRefreshTimer)clearInterval(summaryRefreshTimer);summaryRefreshTimer=setInterval(()=>{if(summaryDb)summaryDb.auth.getSession().then(({data})=>{if(data.session)loadDailySummary(true);else portalLogout()})},15000)}
+function portalShowLogin(message=""){
+ const overlay=document.getElementById("portalLoginScreen"),app=document.getElementById("portalApp");
+ if(overlay)overlay.style.display="grid";
+ if(app)app.style.display="none";
+ const status=document.getElementById("portalLoginStatus");if(status&&message)status.textContent=message;
+}
+function portalShowApp(profile,contractorReady){
+ portalUserProfile=profile;contractorAuthReady=!!contractorReady;
+ document.getElementById("portalLoginScreen").style.display="none";
+ document.getElementById("portalApp").style.display="grid";
+ document.getElementById("portalUserLabel").textContent=(profile.full_name||profile.employee_code||"เจ้าหน้าที่")+" · "+(profile.employee_code||"");
+ const userNav=document.getElementById("userNav");if(userNav)userNav.style.display=profile.role==="admin"?"block":"none";
+ document.getElementById("portalSystemStatus").textContent=contractorAuthReady?"ทุกระบบพร้อมใช้งาน":"Contractor ยังไม่เชื่อมบัญชี";
+ document.getElementById("summaryLogin").style.display="none";
+ document.getElementById("summarySession").style.display="none";
+ // Portal header already displays the signed-in staff identity.
+ setReportPeriod("daily");
+ startSummaryAutoRefresh();
+}
+async function portalGetProfile(){
+ const {data:{user},error:userError}=await summaryDb.auth.getUser();
+ if(userError||!user)throw new Error("ตรวจสอบบัญชีเจ้าหน้าที่ไม่สำเร็จ");
+ const {data:profile,error}=await summaryDb.from("patrol_profiles").select("employee_code,full_name,role,active").eq("id",user.id).single();
+ if(error||!profile)throw new Error("ไม่พบโปรไฟล์ในระบบ Patrol กรุณาติดต่อผู้ดูแลระบบ");
+ if(profile.active!==true)throw new Error("บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ");
+ return profile;
+}
+async function summaryLoginNow(){
+ const loginInput=document.getElementById("portalUserId").value.trim();
+ const loginEmail=loginInput.includes("@")?loginInput.toLowerCase():loginInput.toLowerCase()+"@patrol.com";
+ const password=document.getElementById("portalPassword").value;
+ const status=document.getElementById("portalLoginStatus");
+ const button=document.getElementById("portalLoginButton");
+ if(!summaryDb||!contractorAuthDb){status.textContent="โหลดระบบเข้าสู่ระบบไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ";return}
+ if(!loginInput||!password){status.textContent="กรุณากรอก User ID และ Password";return}
+ button.disabled=true;button.textContent="กำลังเข้าสู่ระบบ...";status.textContent="กำลังตรวจสอบบัญชี Security...";
+ try{
+  const {error}=await summaryDb.auth.signInWithPassword({email:loginEmail,password});
+  if(error)throw error;
+  let profile;
+  try{profile=await portalGetProfile();}catch(profileError){await summaryDb.auth.signOut();throw profileError;}
+  let cReady=false;
+  const contractorEmail=contractorEmailForCode(profile.employee_code);
+  if(contractorEmail){
+   const {data:oldSession}=await contractorAuthDb.auth.getSession();
+   if(oldSession?.session?.user?.email?.toLowerCase()===contractorEmail.toLowerCase()){
+    cReady=true;
+   }else{
+    if(oldSession?.session)await contractorAuthDb.auth.signOut();
+    const {error:contractorError}=await contractorAuthDb.auth.signInWithPassword({email:contractorEmail,password});
+    cReady=!contractorError;
+    if(contractorError)console.warn("Contractor account could not be linked from Portal:",contractorError.message);
+   }
+  }
+  document.getElementById("portalPassword").value="";
+  portalShowApp(profile,cReady);
+  if(!cReady)document.getElementById("portalSystemStatus").title="บัญชี Contractor ในระบบแยกยังยืนยันด้วยรหัสผ่านนี้ไม่ได้";
+ }catch(error){
+  status.textContent="เข้าสู่ระบบไม่สำเร็จ: "+(error?.message||"กรุณาตรวจสอบ User ID และ Password");
+ }finally{
+  button.disabled=false;button.textContent="เข้าสู่ระบบ";
+ }
+}
+async function portalRestoreSession(){
+ try{
+  const {data,error}=await summaryDb.auth.getSession();
+  if(error)throw error;
+  if(!data.session){portalShowLogin();return}
+  const profile=await portalGetProfile();
+  const expected=contractorEmailForCode(profile.employee_code);
+  const {data:cData}=await contractorAuthDb.auth.getSession();
+  const cReady=!!(expected&&cData?.session?.user?.email?.toLowerCase()===expected.toLowerCase());
+  if(cData?.session&&!cReady)await contractorAuthDb.auth.signOut();
+  portalShowApp(profile,cReady);
+ }catch(error){
+  console.error("Portal session restore failed:",error);
+  portalShowLogin("ตรวจสอบเซสชันไม่สำเร็จ กรุณาเข้าสู่ระบบใหม่");
+ }
+}
+async function portalLogout(){
+ if(summaryRefreshTimer){clearInterval(summaryRefreshTimer);summaryRefreshTimer=null;}
+ monthlyPayload=null;summaryPayload=null;portalUserProfile=null;contractorAuthReady=false;
+ document.getElementById("monthlyPdfBtn").disabled=true;
+ document.getElementById("summaryPdfBtn").disabled=true;
+ document.getElementById("summaryCsvBtn").disabled=true;
+ const frame=document.getElementById("appFrame");if(frame)frame.src="about:blank";
+ document.getElementById("workspace").classList.remove("visible");
+ document.getElementById("home").style.display="block";
+ try{await contractorAuthDb?.auth.signOut();}catch(e){console.warn("Contractor sign-out:",e)}
+ try{await summaryDb?.auth.signOut();}catch(e){console.warn("Security sign-out:",e)}
+ document.getElementById("portalPassword").value="";
+ document.getElementById("portalLoginStatus").textContent="ออกจากระบบเรียบร้อยแล้ว";
+ document.getElementById("portalUserLabel").textContent="ยังไม่ได้เข้าสู่ระบบ";
+ document.getElementById("portalSystemStatus").textContent="";
+ portalShowLogin();
+}
+async function summaryLogout(){await portalLogout()}
+window.addEventListener("message",event=>{
+ if(event.origin===location.origin&&event.data?.type==="PORTAL_REQUEST_LOGOUT")portalLogout();
+});
+window.addEventListener("DOMContentLoaded",portalRestoreSession);
+
+function toggleSummaryTable(id,button){
+ const panel=document.getElementById(id);
+ if(!panel||!button)return;
+ const willOpen=panel.hidden;
+ panel.hidden=!willOpen;
+ button.setAttribute("aria-expanded",String(willOpen));
+ const hint=button.querySelector(".collapse-meta");
+ if(hint){const chevron=hint.querySelector(".collapse-chevron");hint.firstChild.textContent=willOpen?"กดเพื่อซ่อน ":"กดเพื่อดูตาราง ";if(chevron)hint.appendChild(chevron);}
+}
+function logbookMessageHtml(value,escapeHtml){
+ const source=String(value??"").replace(/\r\n?/g,"\n").replace(/[\t ]+/g," ");
+ if(typeof Intl==="undefined"||typeof Intl.Segmenter!=="function")return escapeHtml(source);
+ try{
+  const words=new Intl.Segmenter("th",{granularity:"word"});
+  const graphemes=new Intl.Segmenter("th",{granularity:"grapheme"});
+  let html="";
+  for(const part of words.segment(source)){
+   const token=part.segment;
+   if(/^\s+$/u.test(token)){html+=escapeHtml(token);continue}
+   const chars=Array.from(graphemes.segment(token),item=>item.segment);
+   if(chars.length>28){
+    for(let i=0;i<chars.length;i+=18){
+     html+=chars.slice(i,i+18).map(escapeHtml).join("");
+     if(i+18<chars.length)html+="<wbr>";
+    }
+   }else html+=escapeHtml(token)+"<wbr>";
+  }
+  return html;
+ }catch(error){return escapeHtml(source)}
+}
+function normalizeLogbookText(value){return String(value??"").replace(/\r\n?/g,"\n").replace(/\s+/g," ").trim().replace(/^(?:(?:@all|fyi)\s*)+/i,"").trim()}
+function isLogbookConversation(value){
+ const s=normalizeLogbookText(value);if(!s)return true;
+ if(/^(?:รับทราบ(?:แล้ว)?|ทราบแล้ว|โอเค|ok|okay|ขอบคุณ|ขอบใจ|ได้|ครับ|ค่ะ|จ้า)(?:ครับ|ค่ะ|คะ|นะครับ|นะคะ|ครับผม|ค่ะผม)?[.!\s]*$|^(?:👍|🙏)+$/i.test(s))return true;
+ if(/^(ใคร|อะไร|ที่ไหน|เมื่อไหร่|เมื่อไร|ทำไม|อย่างไร|ยังไง|เท่าไหร่|กี่|มีใคร|ขอถาม|สอบถาม|รบกวนสอบถาม|ใช่ไหม|ได้ไหม|หรือไม่|ไหม\b)/i.test(s)||/[?？]/.test(s))return true;
+ if((s.length<=100&&/^(รถสามารถออกได้|รถ.*ออกได้|ได้ครับ|ไม่ได้ครับ|ใช่ครับ|ไม่ใช่ครับ|เข้าได้ครับ|ออกได้ครับ|เรียบร้อยครับ|โอเคครับ)/i.test(s))||(s.length<=120&&/(?:รถสามารถออกได้|รถ.*ออกได้|สามารถเข้าได้)(?:แล้ว)?(?:ครับ|ค่ะ|นะครับ|นะคะ)?$/i.test(s)))return true;
+ if(/(?:รบกวน|ขอความร่วมมือ|ขอให้|ให้ช่วย|ช่วย|ฝาก|กรุณา|โปรด|แนะนำให้|เน้นย้ำ|อย่าลืม|คอย).{0,90}(?:เดินตรวจ|ออกตรวจ|ตรวจพื้นที่|ตรวจรอบ|ตรวจบ่อย|เฝ้าระวัง|คอยดู|ติดตาม|ไปที่|แจ้งส่ง|ส่งที่|รับรถ|รับของ)/i.test(s)||/(?:เดินตรวจ|ออกตรวจ|ตรวจพื้นที่|ตรวจรอบ).{0,50}(?:บ่อยขึ้น|ถี่ขึ้น|ให้บ่อย|หน่อยนะ|หน่อยครับ|หน่อยค่ะ)/i.test(s))return true;
+ const completedMovement=/(?:ออกจากพื้นที่|เข้าไปแล้ว|เข้ามาแล้ว|ส่งเรียบร้อย|ส่งเสร็จ|ดำเนินการเรียบร้อย|เป็นที่เรียบร้อย)/i.test(s);
+ if(!completedMovement&&(/(?:จะมี|กำลังจะมี|อาจจะมี|คาดว่าจะมี|หากมี|ถ้าหากมี|ถ้ามี|เมื่อมี).{0,120}(?:รถ|ร้าน|ดอกไม้|ส่งของ|พัสดุ)/i.test(s)||/(?:รถ|ร้าน|ร้านดอกไม้|ผู้ส่ง|รถส่งของ|รถส่งดอกไม้).{0,100}(?:จะเข้า|จะเข้ามา|จะมาส่ง|จะส่ง|เข้ามาส่ง|มาส่ง|นำส่ง|ส่งดอกไม้|ส่งของ)/i.test(s)||/(?:หากมาถึง|ถ้ามาถึง|เมื่อมาถึง).{0,100}(?:แจ้ง|ส่งที่|ล็อบบี้|อาคาร)/i.test(s)))return true;
+ if(/^(ช่วย|รบกวน|ฝาก|กรุณา|โปรด|ขอให้|ให้ช่วย|แจ้งให้|ตรวจให้|เช็คให้|เช็กให้|ตามให้|ประสานให้|อย่าลืม|อย่าเพิ่ง|ขอความร่วมมือ)/i.test(s))return true;
+ return false;
+}
+function isCompletedPatrolLogbookMessage(value){const s=normalizeLogbookText(value);return /(?:ได้เดินตรวจ|เดินตรวจ|ได้ออกตรวจ|ออกตรวจ|ได้ตรวจ|ตรวจรอบ|ตรวจพื้นที่|ตรวจสอบพื้นที่|ตรวจจุด)/i.test(s)&&/(?:เหตุการณ์.{0,18}(?:ปกติ|ผิดปกติ)|ปกติ|ผิดปกติ|เรียบร้อย|ไม่พบ|พบความผิดปกติ|ผลการตรวจ)/i.test(s)}
+function isIncidentLogbookMessage(x){return /(?:มี|พบ)\s*บุคคลภายนอก|อุบัติเหตุ|พลิกคว่ำ|บาดเจ็บ|ได้รับบาดเจ็บ|เสียชีวิต|ไฟไหม้|เพลิงไหม้|สัตว์|ไม่มี\s*ไฟ|ไม่มี\s*น้ำ|เกิด\s*ความเสียหาย|ทรัพย์สินเสียหาย|มีรอยเสียหาย|สูญหาย|ทะเลาะวิวาท|ลักทรัพย์|บุกรุก|รถชน|ชนกัน/i.test(String(x.message_text||"").toLowerCase())}
+function classifyLogbookMessage(x){const category=String(x.category||"").toLowerCase();if(category==="incident"||isIncidentLogbookMessage(x))return "incident";if(category==="patrol"||category==="patrol_notice"||isCompletedPatrolLogbookMessage(x.message_text))return "patrol";if(category==="contractor"||category==="contractor_notice")return "contractor";if(category==="info")return "info";return "conversation"}
+function isLogbookReport(x){return String(x.destination||"")==="security_logbook"&&["auto_saved","approved"].includes(String(x.status||""))&&!isLogbookConversation(x.message_text)}
+function escStatusClass(k){return String(k||"").replace(/[^a-z0-9_-]/gi,"");}
+let reportPeriod="daily";
+function dateFromISO(s){const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d))}
+function isoDate(dt){return dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0")}
+function reportDateRange(anchor,period){
+ const d=dateFromISO(anchor);let start,end;
+ if(period==="weekly"){const dow=(d.getUTCDay()+6)%7;start=new Date(d);start.setUTCDate(d.getUTCDate()-dow);end=new Date(start);end.setUTCDate(start.getUTCDate()+6)}
+ else {start=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1));end=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0))}
+ const dates=[];for(let x=new Date(start);x<=end;x.setUTCDate(x.getUTCDate()+1))dates.push(isoDate(x));
+ const endExclusive=new Date(end);endExclusive.setUTCDate(end.getUTCDate()+1);return {start:isoDate(start),end:isoDate(end),endExclusive:isoDate(endExclusive),dates};
+}
+function setReportPeriod(period){
+ summaryLoadVersion++;
+ reportPeriod=period;
+ document.querySelectorAll(".period-btn").forEach(b=>b.classList.toggle("active",b.dataset.period===period));
+ const daily=period==="daily",weekly=period==="weekly",monthly=period==="monthly";
+ document.getElementById("summaryCharts").style.display=weekly?"":"none";
+ document.getElementById("monthlyReport").hidden=!monthly;
+ document.querySelectorAll(".system-section").forEach(section=>{section.style.display=monthly?"none":""});
+ document.getElementById("summaryTitle").textContent=daily?"Security Daily Summary":weekly?"Security Weekly Statistics":"Security Monthly Summary";
+ document.getElementById("summaryDateLabel").textContent=daily?"วันที่รายงาน":"เลือกวันที่ภายใน"+(weekly?"สัปดาห์":"เดือน");
+ document.querySelectorAll(".system-section .collapse-content").forEach(el=>el.hidden=!daily);
+ document.querySelectorAll(".system-section .collapse-toggle").forEach(el=>{el.style.display=daily?"flex":"none";el.setAttribute("aria-expanded","false")});
+ document.getElementById("patrolSignoff").style.display=daily?"":"none";
+ document.getElementById("summaryPdfBtn").style.display=daily?"":"none";
+ document.getElementById("summaryCsvBtn").style.display=daily?"":"none";
+ document.getElementById("monthlyPdfBtn").style.display=monthly?"":"none";
+ document.getElementById("periodRange").textContent="";
+ if(monthly){summaryPayload=null;monthlyPayload=null;document.getElementById("monthlyPdfBtn").disabled=true;loadMonthlySummary();}
+ else if(weekly){monthlyPayload=null;document.getElementById("monthlyPdfBtn").disabled=true;loadPeriodSummary();}
+ else{monthlyPayload=null;document.getElementById("monthlyPdfBtn").disabled=true;loadDailySummary();}
+}
+
+function renderBarChart(targetId,items,variant="category"){
+ const target=document.getElementById(targetId);if(!target)return;
+ const values=items.map(x=>Math.max(0,Number(x.value)||0)),max=Math.max(1,...values);
+ target.innerHTML=items.map(item=>{
+  const value=Math.max(0,Number(item.value)||0),height=value===0?0:Math.max(3,Math.round((value/max)*140));
+  return '<div class="bar-column"><div class="bar-value">'+value.toLocaleString("th-TH")+'</div><div class="bar-fill" style="height:'+height+'px" title="'+String(item.label).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+' : '+value+'"></div><div class="bar-label">'+String(item.label).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</div></div>';
+ }).join("");
+}
+function renderSummaryCharts(categoryValues){
+ renderBarChart("categoryChart",categoryValues);
+}
+function summaryCategoryValues(totals){
+ return [
+  {label:"Contractor",value:totals.contractor.entries},
+  {label:"Work Permit",value:totals.workPermit.total},
+  {label:"Patrol",value:totals.patrol.recordedChecks},
+  {label:"Logbook",value:totals.logbook.incident+totals.logbook.info+totals.logbook.patrol+totals.logbook.contractor}
+ ];
+}
+async function loadPeriodSummary(silent=false){
+ const requestVersion=++summaryLoadVersion;
+ const anchorDate=document.getElementById("summaryDate").value,status=document.getElementById("summaryStatus");
+ if(!anchorDate){status.textContent="กรุณาเลือกวันที่";return}
+ const {data:{session}}=await summaryDb.auth.getSession();
+ if(requestVersion!==summaryLoadVersion)return;
+ if(!session){status.textContent="กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อน";return}
+ const range=reportDateRange(anchorDate,reportPeriod);
+ if(!silent)status.textContent="กำลังรวบรวมสถิติ "+range.dates.length+" วัน...";
+ const headers={Authorization:"Bearer "+session.access_token,apikey:SUMMARY_SUPABASE_KEY,"Content-Type":"application/json"};
+ const totals={contractor:{entries:0,teamMembers:0,checkedOut:0,stillOnSite:0},workPermit:{total:0,statuses:{}},patrol:{activePoints:0,recordedChecks:0,normal:0,abnormal:0,inaccessible:0},logbook:{incident:0,info:0,patrol:0,contractor:0}};
+ try{
+  const results=[];const batchSize=4;
+  for(let i=0;i<range.dates.length;i+=batchSize){
+   const batch=range.dates.slice(i,i+batchSize);
+   const part=await Promise.all(batch.map(async date=>{
+    const [sr,lr]=await Promise.all([
+     fetch(SUMMARY_SUPABASE_URL+"/functions/v1/security-daily-summary",{method:"POST",headers,body:JSON.stringify({date})}),
+     fetch(SUMMARY_SUPABASE_URL+"/functions/v1/security-logbook-feed",{method:"POST",headers,body:JSON.stringify({action:"list",date})})
+    ]);
+    const [s,l]=await Promise.all([sr.json(),lr.json()]);
+    if(!sr.ok)throw new Error(s.error||"โหลดสถิติระบบหลักไม่สำเร็จ ("+date+")");
+    if(!lr.ok)throw new Error(l.error||"โหลด Logbook ไม่สำเร็จ ("+date+")");
+    return {date,summary:s,messages:l.messages||[]};
+   }));
+   if(requestVersion!==summaryLoadVersion)return;
+   results.push(...part);
+  }
+  if(requestVersion!==summaryLoadVersion)return;
+  // A permit is counted once per submitted permit number and submission date.
+  // Keep one current record for duplicate keys, then derive status totals from
+  // the unique set instead of adding daily status snapshots together.
+  const uniquePermits=new Map();
+  results.forEach(({date,summary:r,messages})=>{
+   totals.contractor.entries+=Number(r.contractor?.entries)||0;totals.contractor.teamMembers+=Number(r.contractor?.teamMembers)||0;totals.contractor.checkedOut+=Number(r.contractor?.checkedOut)||0;totals.contractor.stillOnSite+=Number(r.contractor?.stillOnSite)||0;
+   (r.workPermit?.entries||[]).forEach(permit=>{
+    const permitNo=String(permit.permitNo||"").trim().toUpperCase().replace(/\s+/g,"");
+    if(!permitNo)return;
+    const key=date+"|"+permitNo;
+    // Daily endpoint returns the live row status; duplicate entries with the
+    // same number on the same submission date must not increase the total.
+    const candidate={...permit,date};
+    const existing=uniquePermits.get(key);
+    const candidateTime=Date.parse(permit.updatedAt||permit.createdAt||"")||0;
+    const existingTime=existing?(Date.parse(existing.updatedAt||existing.createdAt||"")||0):0;
+    // Prefer the row most recently updated; use creation time as a safe fallback.
+    // Stable id tie-break avoids depending on the database's unspecified row order.
+    if(!existing||candidateTime>existingTime||(candidateTime===existingTime&&String(permit.id||"")>String(existing.id||""))){
+     uniquePermits.set(key,candidate);
+    }
+   });
+   totals.patrol.activePoints=Number(r.patrol?.activePoints)||totals.patrol.activePoints;for(const k of ["recordedChecks","normal","abnormal","inaccessible"])totals.patrol[k]+=Number(r.patrol?.[k])||0;
+   messages.forEach(x=>{const k=classifyLogbookMessage(x);totals.logbook[k]=(totals.logbook[k]||0)+1});
+  });
+  totals.workPermit.total=uniquePermits.size;
+  uniquePermits.forEach(permit=>{
+   const status=String(permit.status||"unknown");
+   totals.workPermit.statuses[status]=(totals.workPermit.statuses[status]||0)+1;
+  });
+  renderSummaryCharts(summaryCategoryValues(totals));
+  document.getElementById("contractorEntries").textContent=totals.contractor.entries;document.getElementById("contractorTeam").textContent=totals.contractor.teamMembers;document.getElementById("contractorOut").textContent=totals.contractor.checkedOut;document.getElementById("contractorInside").textContent=totals.contractor.stillOnSite;
+  document.getElementById("permitTotal").textContent=totals.workPermit.total;
+  const labels={draft:"ฉบับร่าง",submitted:"ส่งคำขอแล้ว",under_review:"กำลังตรวจสอบ",approved:"อนุมัติแล้ว",rejected:"ไม่อนุมัติ",revision_requested:"รอแก้ไขข้อมูล",closed:"ปิดงานแล้ว"};
+  document.getElementById("permitStatuses").innerHTML=Object.entries(totals.workPermit.statuses).map(([k,v])=>'<span class="'+escStatusClass(k)+'">'+(labels[k]||k)+": "+v+'</span>').join("")||"ไม่มีรายการ";
+  document.getElementById("patrolPoints").textContent=totals.patrol.activePoints;document.getElementById("patrolChecks").textContent=totals.patrol.recordedChecks;document.getElementById("patrolNormal").textContent=totals.patrol.normal;document.getElementById("patrolAbnormal").textContent=totals.patrol.abnormal;document.getElementById("patrolInaccessible").textContent=totals.patrol.inaccessible;
+  document.getElementById("logbookIncidentCount").textContent=totals.logbook.incident;document.getElementById("logbookInfoCount").textContent=totals.logbook.info;document.getElementById("logbookPatrolCount").textContent=totals.logbook.patrol;document.getElementById("logbookContractorCount").textContent=totals.logbook.contractor;
+  ["contractorBadge","permitBadge","patrolBadge","logbookBadge"].forEach(id=>{const e=document.getElementById(id);e.textContent="รวบรวมแล้ว "+range.dates.length+" วัน";e.className="state-pill state-good"});
+  document.getElementById("contractorDetailRows").innerHTML="";document.getElementById("permitDetailRows").innerHTML="";document.getElementById("patrolRoundDetails").innerHTML="";document.getElementById("logbookDetailRows").innerHTML="";
+  document.getElementById("summaryPdfBtn").disabled=true;document.getElementById("summaryCsvBtn").disabled=true;summaryPayload=null;
+  document.getElementById("periodRange").textContent=range.start+" 07:00 – "+range.endExclusive+" 07:00";
+  document.getElementById("summaryDatePrint").textContent=range.start+" ถึง "+range.endExclusive;
+  status.textContent=(reportPeriod==="weekly"?"สถิติรายสัปดาห์": "สถิติรายเดือน")+" · "+range.dates.length+" วันทำงาน · รอบเวลา 07:00–07:00 · อัปเดต "+new Date().toLocaleString("th-TH",{timeZone:"Asia/Bangkok"});
+ }catch(err){if(requestVersion!==summaryLoadVersion)return;status.textContent="โหลดสถิติไม่สำเร็จ: "+err.message;document.getElementById("summaryPdfBtn").disabled=true;document.getElementById("summaryCsvBtn").disabled=true}
+}
+function cctvReportDateTime(value){return value?new Date(value).toLocaleString("th-TH",{timeZone:"Asia/Bangkok",year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"-";}
+async function loadCctvSummary(date){
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const badge=document.getElementById("cctvBadge");
+ try{
+  const [ca,ins,per,inc]=await Promise.all([
+   summaryDb.from("cctv_cameras").select("camera_no,camera_name,nvr_no,active").eq("active",true).order("camera_no"),
+   summaryDb.from("cctv_inspections").select("camera_no,inspection_date,checks,note,inspector_name,updated_at").eq("inspection_date",date).order("camera_no"),
+   summaryDb.from("cctv_nvr_recording_periods").select("nvr_no,recording_start_at,recording_end_at,created_by_name,notes").order("recording_start_at",{ascending:false}),
+   summaryDb.from("cctv_recording_incidents").select("nvr_no,camera_no,start_at,end_at,details,resolution,reported_by_name").order("start_at",{ascending:false})
+  ]);
+  for(const x of [ca,ins,per,inc])if(x.error)throw x.error;
+  const cameras=ca.data||[],inspections=ins.data||[],periods=per.data||[],incidents=inc.data||[];
+  const map=new Map(inspections.map(x=>[Number(x.camera_no),x]));let work=0,noWork=0,obstruct=0,latest=null;const problems=[];
+  cameras.forEach(camera=>{const record=map.get(Number(camera.camera_no)),s=String(record?.checks?.status||"");if(s==="work")work++;if(s==="no_work")noWork++;if(s==="obstruct")obstruct++;if(record?.updated_at&&(!latest||new Date(record.updated_at)>new Date(latest)))latest=record.updated_at;if(s==="no_work"||s==="obstruct")problems.push({camera,record,status:s});});
+  const issueRows=problems.map(x=>'<tr class="cctv-issue-row"><td>No.'+String(x.camera.camera_no).padStart(3,"0")+'</td><td>'+esc(x.camera.camera_name)+'</td><td>NVR '+esc(x.camera.nvr_no)+'</td><td class="cctv-status-cell">'+(x.status==="no_work"?"No Work":"Obstruct")+'</td><td>'+esc(new Date(x.record.updated_at).toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",second:"2-digit"}))+'</td><td>'+esc(x.record.note||"-")+'</td></tr>').join("");
+  const periodRows=periods.map(x=>'<tr><td>NVR '+esc(x.nvr_no)+'</td><td>'+esc(cctvReportDateTime(x.recording_start_at))+'</td><td>'+(x.recording_end_at?esc(cctvReportDateTime(x.recording_end_at)):"ปัจจุบัน")+'</td><td>'+esc(x.created_by_name||"-")+'</td><td>'+esc(x.notes||"-")+'</td></tr>').join("");
+  const incidentRows=incidents.map(x=>'<tr><td>NVR '+esc(x.nvr_no)+'</td><td>'+(x.camera_no?"No."+String(x.camera_no).padStart(3,"0"):"ทุกกล้อง")+'</td><td>'+esc(cctvReportDateTime(x.start_at))+'</td><td>'+esc(cctvReportDateTime(x.end_at))+'</td><td>'+esc(x.details||"-")+'</td><td>'+esc(x.resolution||"กำลังดำเนินการ")+'</td></tr>').join("");
+  const unchecked=Math.max(0,cameras.length-work-noWork-obstruct);
+  for(const [id,val] of Object.entries({cctvTotal:cameras.length,cctvWork:work,cctvNoWork:noWork,cctvObstruct:obstruct,cctvUnchecked:unchecked,cctvLatestTime:latest?new Date(latest).toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",second:"2-digit"}):"-",cctvIncidentCount:incidents.length}))document.getElementById(id).textContent=val;
+  document.getElementById("cctvProblemRows").innerHTML=issueRows||'<tr><td colspan="6">ไม่พบกล้องสถานะ No Work หรือ Obstruct ในวันที่เลือก</td></tr>';
+  document.getElementById("cctvRecordingRows").innerHTML=periodRows||'<tr><td colspan="5">ไม่มีข้อมูล Recording Period History</td></tr>';
+  document.getElementById("cctvIncidentRows").innerHTML=incidentRows||'<tr><td colspan="6">ไม่มีประวัติเหตุขัดข้องการบันทึกภาพ</td></tr>';
+  badge.textContent="ข้อมูลล่าสุด";badge.className="state-pill state-good";
+  return {total:cameras.length,work,noWork,obstruct,unchecked,latestTime:latest,problems,periods,incidents};
+ }catch(error){badge.textContent="โหลดไม่สำเร็จ";badge.className="state-pill state-warn";const msg="โหลดข้อมูล CCTV ไม่สำเร็จ: "+esc(error.message||error);document.getElementById("cctvProblemRows").innerHTML='<tr><td colspan="6">'+msg+'</td></tr>';document.getElementById("cctvRecordingRows").innerHTML='<tr><td colspan="5">'+msg+'</td></tr>';document.getElementById("cctvIncidentRows").innerHTML='<tr><td colspan="6">'+msg+'</td></tr>';return {total:0,work:0,noWork:0,obstruct:0,unchecked:0,latestTime:null,problems:[],periods:[],incidents:[],error:String(error.message||error)};}
+}
+async function loadDailySummary(silent=false){
+ if(reportPeriod==="monthly")return loadMonthlySummary(silent);if(reportPeriod==="weekly")return loadPeriodSummary(silent);
+ const requestVersion=++summaryLoadVersion;
+ const d=document.getElementById("summaryDate").value,status=document.getElementById("summaryStatus");
+ if(!d){status.textContent="กรุณาเลือกวันที่รายงาน";return}
+ const {data:{session}}=await summaryDb.auth.getSession();
+ if(requestVersion!==summaryLoadVersion)return;
+ if(!session){status.textContent="กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อน";return}
+ if(!silent)status.textContent="กำลังโหลดข้อมูลจากทั้ง 4 ระบบ...";
+ try{
+  const response=await fetch(SUMMARY_SUPABASE_URL+"/functions/v1/security-daily-summary",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUMMARY_SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({date:d})});
+  const result=await response.json();
+  if(requestVersion!==summaryLoadVersion)return;
+  if(!response.ok)throw new Error(result.error||"ไม่สามารถโหลดข้อมูลได้");
+  // Reporter identity is resolved by the authenticated Edge Function via service-role access.
+  const reporter=result.reporter||{};
+  const reporterCode=String(reporter.employeeCode||session.user.email?.split("@")[0]||"").trim().toUpperCase();
+  const reporterName=String(reporter.fullName||session.user.user_metadata?.full_name||reporterCode||"Security Staff").trim();
+  const reporterTitle=String(reporter.title||(reporterCode==="SEC001"||reporterCode==="SEC002"?"Security Supervisor":"Security Staff"));
+  result.reporter={employeeCode:reporterCode,fullName:reporterName,title:reporterTitle};
+  document.getElementById("patrolReporterName").textContent=reporterName;
+  document.getElementById("patrolReporterId").textContent=reporterTitle;
+  // Portal header already displays the authenticated user name and employee code.
+  summaryPayload=result;
+  document.getElementById("contractorEntries").textContent=result.contractor.entries;
+  document.getElementById("contractorTeam").textContent=result.contractor.teamMembers;
+  document.getElementById("contractorOut").textContent=result.contractor.checkedOut;
+  document.getElementById("contractorInside").textContent=result.contractor.stillOnSite;
+  document.getElementById("permitTotal").textContent=result.workPermit.total;
+  const statusLabels={draft:"ฉบับร่าง",submitted:"ส่งคำขอแล้ว",under_review:"กำลังตรวจสอบ",approved:"อนุมัติแล้ว",rejected:"ไม่อนุมัติ",revision_requested:"รอแก้ไขข้อมูล",closed:"ปิดงานแล้ว"};
+  document.getElementById("permitStatuses").innerHTML=Object.entries(result.workPermit.statuses).map(([k,v])=>'<span class="'+escStatusClass(k)+'">'+(statusLabels[k]||k)+": "+v+'</span>').join("")||"ไม่มีรายการ";
+  const escHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const timeText=v=>v?new Date(v).toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}):"-";
+  const contractorRows=result.contractor.entriesList||[];
+  document.getElementById("contractorDetailRows").innerHTML=contractorRows.length?contractorRows.map((x,i)=>"<tr><td>"+(i+1)+"</td><td>"+escHtml(x.fullName)+"</td><td>"+escHtml(x.companyName)+"</td><td>"+escHtml(x.department)+"</td><td>"+escHtml(x.workLocation)+"</td><td>"+escHtml(x.carPlate)+"</td><td>"+(Number(x.teamSize)||0)+"</td><td>"+timeText(x.timeIn)+"</td><td>"+timeText(x.timeOut)+"</td></tr>").join(""):'<tr><td colspan="9">ไม่มีรายการ</td></tr>';
+  const permitRows=result.workPermit.entries||[];
+  document.getElementById("permitDetailRows").innerHTML=permitRows.length?permitRows.map((x,i)=>"<tr><td>"+(i+1)+"</td><td><b>"+escHtml(x.permitNo)+"</b></td><td>"+escHtml(x.workTitle)+"</td><td>"+escHtml(statusLabels[x.status]||x.status)+"</td></tr>").join(""):'<tr><td colspan="4">ไม่มีรายการ</td></tr>';
+  const patrolStatus={normal:"ปกติ",abnormal:"ผิดปกติ",inaccessible:"เข้าไม่ได้"};
+  const rounds=result.patrol.rounds||[];
+  const recordedRounds=rounds.filter(r=>(r.entries||[]).length>0).sort((a,b)=>String(a.roundTime).localeCompare(String(b.roundTime)));
+  const patrolTable=recordedRounds.length?'<div class="table-wrap round-summary"><table class="detail-table"><thead><tr><th>รอบตรวจ</th><th>ปกติ</th><th>ผิดปกติ</th><th>เข้าไม่ได้</th><th>รวม</th></tr></thead><tbody>'+recordedRounds.map(r=>'<tr><td>รอบ '+escHtml(String(r.roundTime).slice(0,5))+' น.</td><td class="normal">'+(Number(r.normal)||0)+'</td><td class="abnormal">'+(Number(r.abnormal)||0)+'</td><td class="inaccessible">'+(Number(r.inaccessible)||0)+'</td><td class="total">'+(r.entries||[]).length+'</td></tr>').join("")+'</tbody></table></div>':'<p>ยังไม่มีบันทึกผลตรวจในวันที่เลือก</p>';
+  const reportUser=result.reporter||{};
+  document.getElementById("patrolReporterName").textContent=reportUser.fullName||"ไม่มีข้อมูลผู้บันทึก";
+  document.getElementById("patrolReporterId").textContent=reportUser.title||"Security Staff";
+  const roundDetails=recordedRounds.map(r=>'<div class="round-block"><h3>รายละเอียดรอบ '+escHtml(String(r.roundTime).slice(0,5))+' น. ('+r.entries.length+' รายการ)</h3><div class="table-wrap"><table class="detail-table"><thead><tr><th>รหัสจุด</th><th>พื้นที่</th><th>จุดตรวจ</th><th>ผลตรวจ</th><th>หมายเหตุ</th></tr></thead><tbody>'+r.entries.map(x=>'<tr><td>'+escHtml(x.pointCode)+'</td><td>'+escHtml(x.areaName)+'</td><td>'+escHtml(x.pointName)+'</td><td class="'+(x.status==="normal"?"status-good":x.status==="abnormal"?"status-bad":"status-warn")+'">'+escHtml(patrolStatus[x.status]||x.status)+'</td><td>'+escHtml(x.notes||"-")+'</td></tr>').join("")+'</tbody></table></div></div>').join("");
+  document.getElementById("patrolRoundDetails").innerHTML=patrolTable+roundDetails;
+  document.getElementById("patrolPoints").textContent=result.patrol.activePoints;
+  document.getElementById("patrolChecks").textContent=result.patrol.recordedChecks;
+  document.getElementById("patrolNormal").textContent=result.patrol.normal;
+  document.getElementById("patrolAbnormal").textContent=result.patrol.abnormal;
+  document.getElementById("patrolInaccessible").textContent=result.patrol.inaccessible;
+  document.getElementById("contractorBadge").textContent="ข้อมูลล่าสุด";document.getElementById("contractorBadge").className="state-pill state-good";document.getElementById("permitBadge").textContent="ข้อมูลล่าสุด";document.getElementById("permitBadge").className="state-pill state-good";document.getElementById("patrolBadge").textContent="อัปเดตทุก 15 วินาที";document.getElementById("patrolBadge").className="state-pill state-good";
+  let logbookMessages=[];
+  let reportMessages=[];
+  let typeCounts={incident:0,info:0,patrol:0,contractor:0};
+  try{
+   const lbResponse=await fetch(SUMMARY_SUPABASE_URL+"/functions/v1/security-logbook-feed",{method:"POST",headers:{Authorization:"Bearer "+session.access_token,apikey:SUMMARY_SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({action:"list",date:d})});
+   const lbResult=await lbResponse.json();
+   if(requestVersion!==summaryLoadVersion)return;
+   if(!lbResponse.ok)throw new Error(lbResult.error||"ไม่สามารถโหลด Logbook ได้");
+   logbookMessages=(lbResult.messages||[]).slice().sort((a,b)=>new Date(a.line_timestamp||a.created_at)-new Date(b.line_timestamp||b.created_at));
+   reportMessages=logbookMessages.filter(isLogbookReport);
+    typeCounts={incident:0,info:0,patrol:0,contractor:0};reportMessages.forEach(x=>{const type=classifyLogbookMessage(x);if(typeCounts[type]!==undefined)typeCounts[type]++});
+    document.getElementById("logbookIncidentCount").textContent=typeCounts.incident;document.getElementById("logbookInfoCount").textContent=typeCounts.info;document.getElementById("logbookPatrolCount").textContent=typeCounts.patrol;document.getElementById("logbookContractorCount").textContent=typeCounts.contractor;
+    const typeLabels={incident:"เหตุการณ์ผิดปกติ",info:"แจ้งเพื่อทราบ",patrol:"รายงานตรวจพื้นที่",contractor:"รายงานงานผู้รับเหมา"};
+    const lbTime=v=>v?new Date(v).toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}):"-";
+    document.getElementById("logbookDetailRows").innerHTML=reportMessages.length?reportMessages.map((x,i)=>{const cat=classifyLogbookMessage(x);const label=typeLabels[cat]||typeLabels.info;const message=String(x.message_text??"").replace(/\r\n?/g,"\n").replace(/[\t ]+/g," ");return '<tr data-category="'+cat+'"><td>'+(i+1)+'</td><td>'+lbTime(x.line_timestamp||x.created_at)+'</td><td>'+label+'</td><td><div class="logbook-message-text">'+logbookMessageHtml(message,escHtml)+'</div></td></tr>'}).join(""):'<tr><td colspan="4">ไม่มีรายงานที่บันทึกไว้ในวันที่เลือก</td></tr>';
+   document.getElementById("logbookBadge").textContent="ข้อมูลล่าสุด";document.getElementById("logbookBadge").className="state-pill state-good";
+  }catch(lbErr){document.getElementById("logbookIncidentCount").textContent="—";document.getElementById("logbookInfoCount").textContent="—";document.getElementById("logbookPatrolCount").textContent="—";document.getElementById("logbookContractorCount").textContent="—";document.getElementById("logbookDetailRows").innerHTML='<tr><td colspan="4">โหลด Logbook ไม่สำเร็จ: '+escHtml(lbErr.message)+'</td></tr>';document.getElementById("logbookBadge").textContent="โหลดไม่สำเร็จ";document.getElementById("logbookBadge").className="state-pill state-warn";throw lbErr;}
+  summaryPayload.logbook={messages:reportMessages,incident:typeCounts.incident,info:typeCounts.info,patrol:typeCounts.patrol,contractor:typeCounts.contractor};
+  const cctv=await loadCctvSummary(d);
+  if(requestVersion!==summaryLoadVersion)return;
+  summaryPayload.cctv=cctv;
+  renderSummaryCharts([
+   {label:"Contractor",value:Number(result.contractor.entries)||0},
+   {label:"Work Permit",value:Number(result.workPermit.total)||0},
+   {label:"Patrol",value:Number(result.patrol.recordedChecks)||0},
+   {label:"Logbook",value:reportMessages.length},
+   {label:"CCTV",value:cctv.work+cctv.noWork+cctv.obstruct}
+  ]);
+
+  document.getElementById("summaryPdfBtn").disabled=false;document.getElementById("summaryCsvBtn").disabled=false;
+  status.textContent="ข้อมูลวันที่ "+d+" · อัปเดต "+new Date(result.generatedAt).toLocaleString("th-TH",{timeZone:"Asia/Bangkok"})+" · แหล่งข้อมูลจริงจาก 5 ระบบ";
+ }catch(err){if(requestVersion!==summaryLoadVersion)return;summaryPayload=null;document.getElementById("summaryPdfBtn").disabled=true;document.getElementById("summaryCsvBtn").disabled=true;status.textContent="โหลดข้อมูลไม่สำเร็จ: "+err.message+" (ตรวจสอบการ Deploy Function และ Secrets ใน Supabase)";}
+}
+
+function monthlyAreaNames(value){
+ const raw=String(value??"").normalize("NFKC").trim();
+ if(!raw)return ["ไม่ระบุพื้นที่"];
+ const found=new Set();
+ let match;
+ const buildingPattern=/(?:อาคาร|ตึก|building|bldg\.?)\s*([A-F])(?=$|[^A-Z0-9])/gi;
+ while((match=buildingPattern.exec(raw))!==null)found.add("อาคาร "+match[1].toUpperCase());
+ const towerPattern=/(?:^|[^A-Z0-9])T\s*([1-3])(?=$|[^A-Z0-9])/gi;
+ while((match=towerPattern.exec(raw))!==null)found.add("อาคาร T"+match[1]);
+ if(/แคปซูล|capsule/i.test(raw))found.add("แคปซูล");
+ if(/fitness|fitnet|ฟิตเนส/i.test(raw))found.add("ฟิตเนส");
+ if(/บาหลี|บาลี|bali/i.test(raw)){
+  if(/61/.test(raw)&&/62/.test(raw))found.add("บาหลี 61–62");
+  if(/81/.test(raw)&&/82/.test(raw)&&/83/.test(raw))found.add("บาหลี 81–83");
+  if(/(?:บ้าน)?บาหลี\s*2(?=$|[^0-9])/i.test(raw))found.add("บ้านบาหลี 2");
+  if(/(?:บ้าน)?บาหลี\s*3(?=$|[^0-9])/i.test(raw))found.add("บ้านบาหลี 3");
+  if(found.size===0)found.add("พื้นที่บาหลี (ไม่ระบุโซน)");
+ }
+ if(/สระน้ำ|สระว่ายน้ำ|swimming pool|pool/i.test(raw))found.add("สระน้ำ");
+ if(/ห้องเซิร์ฟเวอร์|server\s*room/i.test(raw))found.add("ห้อง Server");
+ if(/ถนน|ทางเข้า|ทางออก|ประตู/i.test(raw))found.add("ถนน / ทางเข้า");
+ if(/ห้องอาหาร|ร้านอาหาร|ครัว|kitchen|restaurant/i.test(raw))found.add("ห้องอาหาร / ครัว");
+ if(/พื้นที่โรงแรม|ทั่วโรงแรม|ไปทั่ว/i.test(raw))found.add("พื้นที่ส่วนกลางโรงแรม");
+ return found.size?[...found]:[raw];
+}
+function monthlyDateShort(value){
+ const parts=String(value||"").slice(0,10).split("-");
+ return parts.length===3?parts[2]+"/"+parts[1]:String(value||"-");
+}
+function monthlyFormatDate(value){
+ if(!value)return "-";
+ const parts=String(value).slice(0,10).split("-");
+ if(parts.length!==3)return String(value);
+ return parts[2]+"/"+parts[1]+"/"+(Number(parts[0])+543);
+}
+function monthlyWorkDays(permit,range){
+ const monthStart=range.startDay,monthEnd=range.endDayExclusive;
+ const startRaw=String(permit.start_date||"");
+ const endRaw=String(permit.end_date||permit.start_date||"");
+ if(!startRaw)return [];
+ const first=startRaw<monthStart?monthStart:startRaw;
+ const last=endRaw>=monthEnd?monthlyDateBefore(monthEnd):endRaw;
+ if(!first||!last||first>last)return [];
+ const out=[],cursor=new Date(first+"T00:00:00Z"),stop=new Date(last+"T00:00:00Z");
+ while(cursor<=stop){out.push(cursor.toISOString().slice(0,10));cursor.setUTCDate(cursor.getUTCDate()+1)}
+ return out;
+}
+function monthlyDateBefore(value){
+ const date=new Date(String(value)+"T00:00:00Z");date.setUTCDate(date.getUTCDate()-1);return date.toISOString().slice(0,10);
+}
+function renderMonthlyReport(data){
+ const root=document.getElementById("monthlyReport");
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const txt=v=>logbookMessageHtml(String(v??"-"),esc);
+ const actual=new Map();
+ (data.contractorEntries||[]).forEach(row=>{
+  const location=String(row.work_location||"").trim()||"ไม่ระบุพื้นที่";
+  const areas=monthlyAreaNames(location),day=String(row.operational_date||row.work_date||"");
+  areas.forEach(area=>{
+   if(!actual.has(area))actual.set(area,{area,records:0,days:new Set(),companies:new Set(),singleAreaTeam:0,singleAreaEntries:0,multiAreaEntries:0,sourceLocations:new Set()});
+   const item=actual.get(area);item.records++;if(day)item.days.add(day);
+   if(row.company_name)item.companies.add(String(row.company_name).trim());
+   item.sourceLocations.add(location);
+   if(areas.length===1){item.singleAreaTeam+=Number(row.team_size)||0;item.singleAreaEntries++}
+   else item.multiAreaEntries++;
+  });
+ });
+ const permitsByArea=new Map(),permitDaysById=new Map();
+ (data.workPermits||[]).forEach(permit=>{
+  const days=monthlyWorkDays(permit,data.range);
+  permitDaysById.set(permit.id,days);
+  const location=String(permit.work_location||"").trim()||"ไม่ระบุพื้นที่";
+  const areas=monthlyAreaNames(location);
+  areas.forEach(area=>{
+   if(!permitsByArea.has(area))permitsByArea.set(area,{area,permits:0,days:new Set(),multiAreaPermits:0});
+   const item=permitsByArea.get(area);item.permits++;
+   if(areas.length>1)item.multiAreaPermits++;
+   days.forEach(day=>item.days.add(day));
+  });
+ });
+ const actualList=[...actual.values()].sort((a,b)=>b.records-a.records||a.area.localeCompare(b.area,"th"));
+ const permitList=[...permitsByArea.values()].sort((a,b)=>b.permits-a.permits||a.area.localeCompare(b.area,"th"));
+ const fmtDates=set=>[...set].sort().map(monthlyDateShort).join(", ");
+ const summary=data.summary||{},monthLabel=new Date(data.month+"-01T12:00:00").toLocaleDateString("th-TH",{month:"long",year:"numeric"});
+ const startText=monthlyFormatDate(data.range.startDay)+" 07:00";
+ const endText=monthlyFormatDate(data.range.endDayExclusive)+" 06:59";
+ const actualRows=actualList.length?actualList.map(item=>'<tr><td>'+txt(item.area)+'</td><td style="text-align:center">'+item.records+'</td><td style="text-align:center">'+item.days.size+'</td><td style="text-align:center">'+item.singleAreaTeam+'</td><td>'+txt(fmtDates(item.days))+'</td></tr>').join(""):'<tr><td colspan="5">ไม่มีรายการลงทะเบียนผู้รับเหมาในเดือนนี้</td></tr>';
+ const permitAreaRows=permitList.length?permitList.map(item=>'<tr><td>'+txt(item.area)+'</td><td style="text-align:center">'+item.permits+'</td><td style="text-align:center">'+item.days.size+'</td><td>'+txt(fmtDates(item.days))+'</td></tr>').join(""):'<tr><td colspan="4">ไม่มี Work Permit ตามช่วงวันที่ของเดือนนี้</td></tr>';
+ const statusLabels={draft:"ฉบับร่าง",submitted:"ส่งคำขอแล้ว",under_review:"กำลังตรวจสอบ",approved:"อนุมัติแล้ว",rejected:"ไม่อนุมัติ",revision_requested:"รอแก้ไข",closed:"ปิดงานแล้ว"};
+ const permitRows=(data.workPermits||[]).map((permit)=>{
+  const days=permitDaysById.get(permit.id)||[];
+  return '<tr><td><b>'+txt(permit.permit_no)+'</b></td><td><b>'+txt(permit.company_name)+'</b><br>'+txt(permit.work_title)+'</td><td>'+txt(permit.work_location)+'</td><td>'+monthlyFormatDate(permit.start_date)+' – '+monthlyFormatDate(permit.end_date||permit.start_date)+'</td><td style="text-align:center">'+days.length+'</td><td style="text-align:center">'+(Number(permit.team_size)||0)+'</td><td>'+txt(statusLabels[permit.status]||permit.status)+'</td></tr>';
+ }).join("");
+ const cctvRows=(data.cctvMonthly?.issues||[]).map((item,index)=>{
+  const statusClass=item.resolvedDate?"cctv-resolved":(item.status==="No Work"?"cctv-no-work":"cctv-obstruct");
+  const period=item.lastSeenDate&&item.lastSeenDate!==item.date?monthlyFormatDate(item.date)+" – "+monthlyFormatDate(item.lastSeenDate):monthlyFormatDate(item.date);
+  return '<tr><td style="text-align:center">'+(index+1)+'</td><td>'+period+'</td><td><b>'+txt(item.cameraNo)+'</b><br>'+txt(item.cameraName)+'</td><td>'+txt(item.nvr||"-")+'</td><td class="'+statusClass+'" style="text-align:center">'+txt(item.status)+'</td><td>'+txt(item.note||"-")+'</td><td>'+txt(item.resolvedDate?monthlyFormatDate(item.resolvedDate):"รอแก้ไข")+'</td><td>'+txt(item.inspector||"-")+'</td></tr>';
+ }).join("");
+ const cctvTotals=data.cctvMonthly?.summary||{noWork:0,obstruct:0,issues:0};
+ const cctvSection='<section class="monthly-section"><h2>4. ผลการตรวจ CCTV ประจำเดือน</h2>'+
+  (data.cctvMonthly?.error?'<div class="monthly-empty">ไม่สามารถดึงข้อมูล CCTV ได้: '+txt(data.cctvMonthly.error)+'</div>':
+  '<div class="monthly-cctv-stats"><div class="monthly-cctv-stat"><b>'+Number(cctvTotals.issues||0)+'</b><span>รายการผิดปกติทั้งหมด</span></div><div class="monthly-cctv-stat"><b>'+Number(cctvTotals.noWork||0)+'</b><span>No Work</span></div><div class="monthly-cctv-stat"><b>'+Number(cctvTotals.obstruct||0)+'</b><span>Obstruct</span></div></div>'+
+  '<table class="monthly-table monthly-cctv-table"><thead><tr><th style="width:5%">ลำดับ</th><th style="width:15%">วันที่พบปัญหา</th><th style="width:19%">รหัส / ชื่อกล้อง</th><th style="width:7%">NVR</th><th style="width:10%">สถานะล่าสุด</th><th style="width:19%">หมายเหตุ</th><th style="width:13%">วันที่แก้ไข</th><th style="width:12%">ผู้ตรวจ</th></tr></thead><tbody>'+(cctvRows||'<tr><td colspan="8" class="monthly-empty">ไม่พบรายการ No Work หรือ Obstruct ในเดือนนี้</td></tr>')+'</tbody></table>')+
+  '</section>';
+ const eventRows=(data.abnormalEvents||[]).map((event,index)=>{
+  const date=new Date(event.occurredAt);
+  const dateText=date.toLocaleDateString("th-TH",{timeZone:"Asia/Bangkok",day:"2-digit",month:"2-digit",year:"numeric"});
+  const timeText=date.toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"});
+  const reporter=String(event.reporter||"").trim()||"ไม่ระบุชื่อผู้รายงานใน LINE";
+  return '<tr><td style="text-align:center">'+(index+1)+'</td><td>'+dateText+'</td><td>'+timeText+'</td><td>'+txt(reporter)+'</td><td><div class="monthly-event-detail">'+txt(event.message)+'</div></td></tr>';
+ }).join("");
+ const reporter=data.generatedFor||{};
+ const note="Contractor แสดงรายการลงทะเบียนเข้าใช้พื้นที่จริงจากฐานข้อมูล Contractor Registration (work_date / work_location / team_size) ส่วน Work Permit แสดงช่วงวันทำงานตามใบอนุญาต (start_date / end_date) แยกจากยอดเข้าพื้นที่จริง";
+ root.innerHTML='<div class="monthly-report">'+
+  '<div class="month-head"><img class="monthly-brand-logo" src="./1795254077344.jpg" alt="Khao Chi Chan Pattaya"><div class="monthly-brand-title"><h1>SECURITY MONTHLY SUMMARY</h1><p>รายงานสรุปสาระสำคัญประจำเดือน '+monthLabel+'</p><p>ช่วงปฏิบัติงาน '+startText+' ถึง '+endText+' · Asia/Bangkok</p></div></div>'+
+  '<div class="monthly-kpis">'+
+   '<div class="monthly-kpi"><span>รายการ Contractor เข้าพื้นที่</span><b>'+ (Number(summary.contractorEntries)||0).toLocaleString("th-TH") +'</b></div>'+
+   '<div class="monthly-kpi"><span>จำนวนทีมงานตามทะเบียน</span><b>'+ (Number(summary.contractorTeamMembers)||0).toLocaleString("th-TH") +'</b></div>'+
+   '<div class="monthly-kpi"><span>Work Permit ในช่วงเดือน</span><b>'+ (Number(summary.workPermits)||0).toLocaleString("th-TH") +'</b></div>'+
+   '<div class="monthly-kpi"><span>บันทึก Logbook ที่เข้าข่ายผิดปกติ</span><b>'+ (Number(summary.abnormalIncidents)||0).toLocaleString("th-TH") +'</b></div>'+
+  '</div>'+
+  '<section class="monthly-section"><h2>1. ผู้รับเหมาเข้าพื้นที่จริง — Contractor Registration</h2>'+
+   '<table class="monthly-table"><thead><tr><th style="width:23%">อาคาร / พื้นที่</th><th style="width:12%">รายการเข้า</th><th style="width:10%">จำนวนวัน</th><th style="width:18%">ทีมงาน* </th><th style="width:37%">วันที่มีการลงทะเบียน</th></tr></thead><tbody>'+actualRows+'</tbody></table>'+
+
+  '</section>'+
+  '<section class="monthly-section"><h2>2. พื้นที่และวันทำงานตาม Work Permit</h2>'+
+   '<table class="monthly-table"><thead><tr><th style="width:34%">อาคาร / พื้นที่</th><th style="width:16%">จำนวนใบ WP</th><th style="width:14%">วันตามแผน</th><th style="width:36%">วันที่ทำงานตามใบอนุญาต</th></tr></thead><tbody>'+permitAreaRows+'</tbody></table>'+
+   '<h3>รายการใบอนุญาตที่มีช่วงงานทับซ้อนกับเดือนนี้</h3>'+
+   '<table class="monthly-table"><thead><tr><th style="width:14%">WP No.</th><th style="width:26%">บริษัท / งาน</th><th style="width:20%">พื้นที่ตามใบอนุญาต</th><th style="width:15%">ช่วงวันที่</th><th style="width:8%">วันในเดือน</th><th style="width:7%">ทีม</th><th style="width:10%">สถานะ</th></tr></thead><tbody>'+ (permitRows||'<tr><td colspan="7">ไม่มีรายการ</td></tr>') +'</tbody></table>'+
+
+  '</section>'+
+  '<section class="monthly-section"><h2>3. บันทึก Logbook ที่เข้าข่ายผิดปกติ</h2>'+
+   '<table class="monthly-table"><thead><tr><th style="width:6%">ลำดับ</th><th style="width:15%">วันที่</th><th style="width:10%">เวลา</th><th style="width:19%">ผู้รายงาน</th><th style="width:50%">เหตุการณ์ / สิ่งที่บันทึกว่าเกิดขึ้น</th></tr></thead><tbody>'+ (eventRows||'<tr><td colspan="5" class="monthly-empty">ไม่พบรายการ Logbook ที่เข้าข่ายผิดปกติในเดือนนี้</td></tr>') +'</tbody></table>'+
+
+  '</section>'+
+  cctvSection+
+  '<div class="monthly-signoff"><b>ผู้จัดทำรายงาน</b><br>'+txt(reporter.fullName||"ไม่ระบุชื่อ")+'<br>'+txt(reporter.title||"Security Staff")+'</div>'+
+
+ '</div>';
+}
+async function loadMonthlySummary(silent=false){
+ const requestVersion=++summaryLoadVersion;
+ const anchor=document.getElementById("summaryDate").value,status=document.getElementById("summaryStatus");
+ const button=document.getElementById("monthlyPdfBtn");
+ if(!anchor){status.textContent="กรุณาเลือกวันที่ในเดือนที่ต้องการ";button.disabled=true;return}
+ const {data:{session}}=await summaryDb.auth.getSession();
+ if(requestVersion!==summaryLoadVersion)return;
+ if(!session){status.textContent="กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อน";button.disabled=true;return}
+ if(!silent)status.textContent="กำลังรวบรวมข้อมูล Contractor, Work Permit และเหตุการณ์ผิดปกติ...";
+ button.disabled=true;monthlyPayload=null;
+ try{
+  const month=anchor.slice(0,7);
+  const response=await fetch(SUMMARY_SUPABASE_URL+"/functions/v1/security-monthly-summary",{
+   method:"POST",
+   headers:{Authorization:"Bearer "+session.access_token,apikey:SUMMARY_SUPABASE_KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({month})
+  });
+  const data=await response.json();
+  if(requestVersion!==summaryLoadVersion)return;
+  if(!response.ok)throw new Error(data.error||"ไม่สามารถโหลดรายงานรายเดือนได้");
+  // Load monthly CCTV inspection results from the shared Security database.
+  try{
+   const nextMonth=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),1);
+   const nextMonthKey=nextMonth.getFullYear()+"-"+String(nextMonth.getMonth()+1).padStart(2,"0")+"-01";
+   const [cameraResult,inspectionResult]=await Promise.all([
+    summaryDb.from("cctv_cameras").select("camera_no,camera_name,nvr_no"),
+    summaryDb.from("cctv_inspections").select("camera_no,inspection_date,checks,note,inspector_name").gte("inspection_date",month+"-01").lt("inspection_date",nextMonthKey).order("inspection_date").order("camera_no")
+   ]);
+   if(cameraResult.error)throw cameraResult.error;
+   if(inspectionResult.error)throw inspectionResult.error;
+   const cameraMap=new Map((cameraResult.data||[]).map(camera=>[Number(camera.camera_no),camera]));
+   // Group repeated daily findings into one issue episode per camera.
+   // A subsequent "work" inspection closes the open episode and becomes its resolution date.
+   const byCamera=new Map();
+   (inspectionResult.data||[]).forEach(record=>{
+    const key=Number(record.camera_no);
+    if(!byCamera.has(key))byCamera.set(key,[]);
+    byCamera.get(key).push(record);
+   });
+   const issues=[];
+   for(const [cameraNo,records] of byCamera){
+    records.sort((a,b)=>String(a.inspection_date).localeCompare(String(b.inspection_date)));
+    const camera=cameraMap.get(cameraNo)||{};
+    let openIssue=null;
+    const pushIssue=()=>{if(openIssue){issues.push({...openIssue});openIssue=null;}};
+    records.forEach(record=>{
+     const value=record.checks?.status||"";
+     const day=String(record.inspection_date).slice(0,10);
+     if(value==="no_work"||value==="obstruct"){
+      if(!openIssue){
+       openIssue={date:day,lastSeenDate:day,resolvedDate:null,cameraNo:"No."+String(cameraNo).padStart(3,"0"),cameraName:camera.camera_name||"ไม่พบชื่อกล้อง",nvr:camera.nvr_no?"NVR "+camera.nvr_no:"-",status:value==="no_work"?"No Work":"Obstruct",note:record.note||"",inspector:record.inspector_name||""};
+      }else{
+       openIssue.lastSeenDate=day;
+       openIssue.status=value==="no_work"?"No Work":"Obstruct";
+       if(record.note)openIssue.note=record.note;
+       if(record.inspector_name)openIssue.inspector=record.inspector_name;
+      }
+     }else if(value==="work"&&openIssue){
+      openIssue.resolvedDate=day;
+      pushIssue();
+     }
+    });
+    pushIssue();
+   }
+   issues.sort((a,b)=>a.date.localeCompare(b.date)||a.cameraNo.localeCompare(b.cameraNo));
+   data.cctvMonthly={issues,summary:{issues:issues.length,noWork:issues.filter(x=>x.status==="No Work").length,obstruct:issues.filter(x=>x.status==="Obstruct").length}};
+  }catch(cctvError){
+   console.error("Monthly CCTV summary load failed:",cctvError);
+   data.cctvMonthly={issues:[],summary:{issues:0,noWork:0,obstruct:0},error:cctvError.message||"โหลดข้อมูล CCTV ไม่สำเร็จ"};
+  }
+  monthlyPayload=data;renderMonthlyReport(data);
+  // Portal header already displays the signed-in staff identity.
+  document.getElementById("summaryDatePrint").textContent=monthlyFormatDate(data.range.startDay)+" – "+monthlyFormatDate(monthlyDateBefore(data.range.endDayExclusive));
+  document.getElementById("periodRange").textContent=monthlyFormatDate(data.range.startDay)+" 07:00 – "+monthlyFormatDate(data.range.endDayExclusive)+" 06:59";
+  button.disabled=false;
+  status.textContent="ข้อมูลรายเดือน "+data.month+" · Contractor "+data.summary.contractorEntries+" รายการ · Work Permit "+data.summary.workPermits+" ใบ · บันทึก Logbook ผิดปกติ "+data.summary.abnormalIncidents+" รายการ · อัปเดต "+new Date(data.generatedAt).toLocaleString("th-TH",{timeZone:"Asia/Bangkok"});
+ }catch(error){
+  if(requestVersion!==summaryLoadVersion)return;
+  monthlyPayload=null;button.disabled=true;document.getElementById("monthlyReport").innerHTML="";
+  status.textContent="โหลดรายงานรายเดือนไม่สำเร็จ: "+error.message;
+ }
+}
+async function exportMonthlySummaryPdf(){
+ if(!monthlyPayload){alert("กรุณาโหลดข้อมูลรายเดือนก่อน");return}
+ if(typeof html2pdf==="undefined"){alert("ไม่สามารถโหลดระบบสร้าง PDF ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่");return}
+ const report=document.getElementById("monthlyReport");
+ if(!report||!report.innerHTML){alert("ไม่มีข้อมูลรายงานรายเดือนให้ส่งออก");return}
+ document.body.classList.add("monthly-pdf-export");
+ try{
+  if(document.fonts?.ready)await document.fonts.ready;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  await html2pdf().set({
+   margin:[10,10,12,10],
+   filename:"Security-Monthly-Summary-"+monthlyPayload.month+".pdf",
+   image:{type:"jpeg",quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,letterRendering:false},
+   jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+   pagebreak:{mode:["css","legacy"],avoid:[".monthly-kpi",".monthly-table tr",".monthly-event"]}
+  }).from(report).save();
+ }catch(error){console.error("Monthly PDF export failed:",error);alert("สร้าง Monthly PDF ไม่สำเร็จ กรุณาลองอีกครั้ง")}
+ finally{document.body.classList.remove("monthly-pdf-export")}
+}
+
+function exportSummaryCsv(){
+ if(!summaryPayload)return;
+ const p=summaryPayload,rows=[["Security Daily Summary",p.date],[],["CONTRACTOR DETAILS"],["Name","Company","Department","Work Location","Car Plate","Team Size","Time In","Time Out"],...(p.contractor.entriesList||[]).map(x=>[x.fullName,x.companyName,x.department,x.workLocation,x.carPlate,x.teamSize,x.timeIn,x.timeOut]),[],["WORK PERMIT"],["WP Number","Work Title","Status"],...(p.workPermit.entries||[]).map(x=>[x.permitNo,x.workTitle,x.status]),[],["SECURITY PATROL BY ROUND"],["Round","Point Code","Area","Checkpoint","Result","Notes"],...(p.patrol.rounds||[]).flatMap(r=>r.entries.map(x=>[r.roundTime,x.pointCode,x.areaName,x.pointName,x.status,x.notes])),[],["SECURITY LOGBOOK — INCIDENTS & INFORMATION"],["Time","Category","Details"],...((p.logbook?.messages)||[]).map(x=>[x.line_timestamp||x.created_at,({incident:"เหตุการณ์ผิดปกติ",info:"แจ้งเพื่อทราบ",patrol:"รายงานตรวจพื้นที่",contractor:"รายงานงานผู้รับเหมา"})[classifyLogbookMessage(x)]||"แจ้งเพื่อทราบ",x.message_text]),[],["CCTV SUMMARY"],["กล้องทั้งหมด","Work","No Work","Obstruct","ยังไม่ตรวจ","เหตุขัดข้องการบันทึก"],[p.cctv?.total,p.cctv?.work,p.cctv?.noWork,p.cctv?.obstruct,p.cctv?.unchecked,p.cctv?.incidents?.length],[],["CCTV — CAMERAS WITH ISSUES"],["Camera No.","Camera Name","NVR","Status","Inspection Time","Note"],...(p.cctv?.problems||[]).map(x=>[x.camera.camera_no,x.camera.camera_name,x.camera.nvr_no,x.status,x.record.updated_at,x.record.note]),[],["RECORDING PERIOD HISTORY"],["NVR","Start","End","Recorded By","Note"],...(p.cctv?.periods||[]).map(x=>[x.nvr_no,x.recording_start_at,x.recording_end_at||"ปัจจุบัน",x.created_by_name,x.notes]),[],["CCTV RECORDING INCIDENTS"],["NVR","Camera No.","Start","End","Details","Resolution"],...(p.cctv?.incidents||[]).map(x=>[x.nvr_no,x.camera_no,x.start_at,x.end_at,x.details,x.resolution])];
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="Security-Daily-Summary-"+p.date+".csv";a.click();URL.revokeObjectURL(url);
+}
+function openApp(key){const app=apps[key];if(!app)return;if(!portalUserProfile){portalShowLogin("กรุณาเข้าสู่ระบบจาก Portal ก่อน");return}if(key==="contractor"&&!contractorAuthReady){alert("บัญชี Contractor ของผู้ใช้นี้ยังไม่สามารถเชื่อมต่ออัตโนมัติได้ กรุณาให้ผู้ดูแลตรวจสอบบัญชีใน Contractor Registration");return}document.getElementById("home").style.display="none";document.getElementById("workspace").classList.add("visible");const frame=document.getElementById("appFrame");if(frame.src!==app.url)frame.src=app.url;setActive(key==="contractor"?"contractorNav":key==="work"?"workNav":key==="logbook"?"logbookNav":key==="cctv"?"cctvNav":key==="vehicle"?"vehicleNav":key==="ert"?"ertNav":key==="users"?"userNav":"patrolNav")}
+function showHome(){if(!portalUserProfile){portalShowLogin();return}document.getElementById("workspace").classList.remove("visible");document.getElementById("home").style.display="block";setActive("homeNav");loadDailySummary()}
+function updateSummaryPrintDate(){const value=document.getElementById("summaryDate").value;const el=document.getElementById("summaryDatePrint");if(el&&value){const [y,m,d]=value.split("-");el.textContent=d+"/"+m+"/"+y.slice(-2)}}
+(function(){const d=new Date();const bangkok=new Date(d.toLocaleString("en-US",{timeZone:"Asia/Bangkok"}));document.getElementById("summaryDate").value=[bangkok.getFullYear(),String(bangkok.getMonth()+1).padStart(2,"0"),String(bangkok.getDate()).padStart(2,"0")].join("-");updateSummaryPrintDate();document.getElementById("summaryDate").addEventListener("change",()=>{updateSummaryPrintDate();loadDailySummary()})})();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(err=>console.warn("PWA service worker:",err)));}
+
+function prepareSummaryPrint(){
+ const report=document.getElementById("reportPage");
+ const sections=[...report.querySelectorAll(".system-section")];
+ const panels=[...report.querySelectorAll(".collapse-content")];
+ const prior=panels.map(p=>p.hidden);
+ panels.forEach(p=>{p.hidden=false});
+ sections.forEach(s=>s.classList.remove("print-page-break"));
+ const pageHeight=1031;
+ let used=report.querySelector(".summary-heading")?.offsetHeight||0;
+ report.querySelectorAll(".report-toolbar").forEach(t=>{if(getComputedStyle(t).display!=="none")used+=t.offsetHeight});
+ sections.forEach((section,index)=>{
+   if(index>0){
+     const position=used%pageHeight;
+     const remaining=position===0?pageHeight:pageHeight-position;
+     if(remaining<=pageHeight*0.5){
+       section.classList.add("print-page-break");
+       used+=remaining;
+     }
+   }
+   used+=section.offsetHeight;
+ });
+ window.addEventListener("afterprint",()=>{
+   sections.forEach(s=>s.classList.remove("print-page-break"));
+   panels.forEach((p,i)=>{p.hidden=prior[i]});
+ },{once:true});
+}
+window.addEventListener("beforeprint",prepareSummaryPrint);
+async function exportFullLogbookPdf(){
+ const messages=summaryPayload?.logbook?.messages||[];
+ if(!summaryPayload){alert("กรุณาโหลดข้อมูลรายงานก่อน");return}
+ if(typeof html2pdf==="undefined"){alert("ไม่สามารถโหลดระบบสร้าง PDF ได้ กรุณาตรวจสอบอินเทอร์เน็ต");return}
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const labels={incident:"เหตุการณ์ผิดปกติ",info:"แจ้งเพื่อทราบ",patrol:"รายงานตรวจพื้นที่",contractor:"รายงานงานผู้รับเหมา"};
+ const counts={incident:0,info:0,patrol:0,contractor:0};messages.forEach(x=>counts[classifyLogbookMessage(x)]++);
+ const sorted=messages.slice().sort((a,b)=>new Date(a.line_timestamp||a.created_at)-new Date(b.line_timestamp||b.created_at));
+ const tm=v=>v?new Date(v).toLocaleTimeString("th-TH",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit",second:"2-digit"}):"-";
+ const rows=sorted.map((x,i)=>{const k=classifyLogbookMessage(x);const msg=String(x.message_text??"").replace(/\r\n?/g,"\n");const reporter=esc(x.sender_name||x.reporter_name||x.display_name||"ไม่ระบุชื่อผู้รายงาน");return '<section class="fl-entry"><div class="fl-meta">ลำดับ '+(i+1)+'　|　เวลา '+esc(tm(x.line_timestamp||x.created_at))+'　|　ประเภท '+esc(labels[k]||labels.info)+'　|　ผู้รายงาน '+reporter+'</div><div class="fl-message"><strong>รายละเอียด:</strong> '+esc(msg)+'</div></section>'}).join("");
+ const d=summaryPayload.date||document.getElementById("summaryDate").value||"";
+ const report=document.createElement("div");report.style.cssText="position:fixed;left:0;top:0;z-index:2147483000;width:1100px;padding:32px;background:#fff;color:#172b3d;font-family:\"Sarabun\",Arial,sans-serif;box-sizing:border-box;visibility:visible;";
+ report.innerHTML='<div style="display:flex;align-items:center;gap:16px;border-bottom:2px solid #1e4968;padding-bottom:14px;margin-bottom:18px"><img src="./1795254077344.jpg" alt="Khao Chi Chan Pattaya" style="width:76px;height:76px;object-fit:contain;flex:0 0 76px"><div style="flex:1;text-align:center"><h1 style="font-size:22px;margin:0 0 5px">U Khaochichan Pattaya</h1><div style="font-size:13px">SECURITY DEPARTMENT</div><h2 style="font-size:19px;margin:14px 0 5px">FULL SECURITY LOGBOOK REPORT</h2><div style="font-size:12px">วันที่รายงาน: '+esc(d)+' · Time zone: Asia/Bangkok · Source: LINE Security Group</div></div></div><div style="display:flex;gap:8px;margin-bottom:16px">'+Object.entries(counts).map(([k,v])=>'<div style="flex:1;border:1px solid #d7e0e9;background:#f4f7fa;border-radius:7px;padding:10px;text-align:center;font-size:12px">'+labels[k]+'<div style="font-size:22px;font-weight:bold;margin-top:4px">'+v+'</div></div>').join("")+'</div><h3 style="font-size:15px">รายการรายงานทั้งหมด (ทุกประเภท)</h3><div class="fl-list">'+(rows||'<div class="fl-empty">ไม่มีรายการในวันที่เลือก</div>')+"</div>";
+ report.style.fontFamily="Tahoma,Arial,sans-serif";report.style.fontSize="13px";report.style.lineHeight="28px";report.querySelectorAll(".fl-list").forEach(e=>{e.style.display="block";e.style.width="100%"});report.querySelectorAll(".fl-entry").forEach(e=>{e.style.display="block";e.style.position="static";e.style.width="100%";e.style.height="auto";e.style.minHeight="0";e.style.maxHeight="none";e.style.margin="0 0 10px";e.style.padding="9px 10px";e.style.border="1px solid #cbd5df";e.style.boxSizing="border-box";e.style.whiteSpace="normal";e.style.overflow="visible";e.style.breakInside="avoid";e.style.pageBreakInside="avoid"});report.querySelectorAll(".fl-meta").forEach(e=>{e.style.display="block";e.style.position="static";e.style.fontFamily="Tahoma,Arial,sans-serif";e.style.fontSize="12px";e.style.fontWeight="bold";e.style.lineHeight="28px";e.style.whiteSpace="normal";e.style.overflowWrap="break-word";e.style.marginBottom="5px"});report.querySelectorAll(".fl-message").forEach(e=>{e.style.display="block";e.style.position="static";e.style.width="100%";e.style.height="auto";e.style.minHeight="0";e.style.maxHeight="none";e.style.fontFamily="Tahoma,Arial,sans-serif";e.style.fontSize="13px";e.style.fontWeight="normal";e.style.lineHeight="28px";e.style.whiteSpace="pre-wrap";e.style.overflow="visible";e.style.overflowWrap="anywhere";e.style.wordBreak="break-word";e.style.textRendering="geometricPrecision";e.style.letterSpacing="normal";e.style.transform="none"});report.querySelectorAll(".fl-empty").forEach(e=>{e.style.padding="12px";e.style.border="1px solid #cbd5df"});
+ document.body.appendChild(report);
+ try{if(document.fonts?.load){await document.fonts.load("13px Tahoma");await document.fonts.ready}await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));report.querySelectorAll("tbody tr").forEach(row=>{row.style.breakInside="auto";row.style.pageBreakInside="auto"});await html2pdf().set({margin:[10,10,12,10],filename:"Full-Security-Logbook-V2-"+d+".pdf",image:{type:"jpeg",quality:0.98},html2canvas:{scale:3,useCORS:true,backgroundColor:"#ffffff",logging:false,letterRendering:false,windowWidth:1164},jsPDF:{unit:"mm",format:"a4",orientation:"landscape"},pagebreak:{mode:["css","legacy"]}}).from(report).save()}
+ catch(err){console.error("Full Logbook PDF failed:",err);alert("สร้าง Full LogBook PDF ไม่สำเร็จ กรุณาลองอีกครั้ง")}
+ finally{report.remove()}
+}
+async function exportSummaryPdf(){
+ if(!summaryPayload)return;
+ if(typeof html2pdf==="undefined"){alert("ไม่สามารถโหลดระบบสร้าง PDF ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่");return}
+ const report=document.getElementById("reportPage");
+ const sections=[...report.querySelectorAll(".system-section")];
+ const panels=[...report.querySelectorAll(".collapse-content")];
+ const prior=panels.map(p=>p.hidden);
+ panels.forEach(p=>{p.hidden=false});
+ sections.forEach(s=>s.classList.remove("print-page-break"));
+ const pageHeight=1031;
+ let used=report.querySelector(".summary-heading")?.offsetHeight||0;
+ sections.forEach((section,index)=>{
+  if(index>0){
+   const position=used%pageHeight;
+   const remaining=position===0?pageHeight:pageHeight-position;
+   if(remaining<=pageHeight*0.5){section.classList.add("print-page-break");used+=remaining}
+  }
+  used+=section.offsetHeight;
+ });
+ document.body.classList.add("pdf-export");
+ const date=document.getElementById("summaryDate").value||"report";
+ const options={margin:[12,12,12,12],filename:"Security-Daily-Summary-"+date+".pdf",image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}};
+ try{await html2pdf().set(options).from(report).save()}
+ catch(err){console.error("PDF export failed:",err);alert("สร้าง PDF ไม่สำเร็จ กรุณาลองอีกครั้ง")}
+ finally{
+  document.body.classList.remove("pdf-export");
+  sections.forEach(s=>s.classList.remove("print-page-break"));
+  panels.forEach((p,i)=>{p.hidden=prior[i]});
+ }
+}
+</script></body></html>
