@@ -138,10 +138,16 @@ const importedStaff=(window.ERT_SOURCE_DATA?.staff||sourceStaff).map(p=>({...p,p
 const importedCharts=window.ERT_SOURCE_DATA?.charts||sourceCharts;
 let staff=read("ert_demo_staff",null);
 let charts=read("ert_demo_charts",null);
-if(localStorage.getItem("ert_data_version")!=="2"||!Array.isArray(staff)||staff.length!==importedStaff.length){
- staff=importedStaff;charts=importedCharts;localStorage.setItem("ert_data_version","2");
- localStorage.setItem("ert_demo_staff",JSON.stringify(staff));localStorage.setItem("ert_demo_charts",JSON.stringify(charts));
-}else if(!charts){charts=importedCharts;localStorage.setItem("ert_demo_charts",JSON.stringify(charts));}
+if(!Array.isArray(staff)||staff.length!==importedStaff.length){
+ staff=importedStaff;charts=charts||importedCharts;
+}else{
+ const photoMeta=new Map(importedStaff.map(p=>[p.id,p]));
+ staff=staff.map(p=>{const meta=photoMeta.get(p.id);return meta?{...meta,...p,photoAtlas:meta.photoAtlas,photoIndex:meta.photoIndex,photoId:meta.photoId}:p});
+}
+if(!charts)charts=importedCharts;
+localStorage.setItem("ert_data_version","3");
+localStorage.setItem("ert_demo_staff",JSON.stringify(staff));
+localStorage.setItem("ert_demo_charts",JSON.stringify(charts));
 
 let departments=read("ert_demo_departments",defaultDepts);
 let editingId=null,selectedPhotos={};
