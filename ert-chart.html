@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#10243a">
 <title>ERT Chart | Security Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="ert-source-data.js?v=4"></script>
 <style>
@@ -285,50 +284,133 @@ function renderPrintSheet(){
  html+='</div></div>';
  $("printSheet").innerHTML=html;
 }
-async function waitForPrintImages(){
- const images=Array.from($("printSheet").querySelectorAll("img"));
- const imageWaits=images.map(img=>{
-  if(img.complete&&img.naturalWidth>0)return Promise.resolve();
-  return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;});
+function loadPdfImage(src){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=()=>reject(new Error("ไม่สามารถโหลดรูปภาพ: "+src));
+  img.src=src;
+  if(img.complete&&img.naturalWidth)resolve(img);
  });
- const atlasWaits=Array.from($("printSheet").querySelectorAll(".ert-print-atlas")).map(el=>{
-  const bg=getComputedStyle(el).backgroundImage;
-  const match=bg.match(/^url\(["']?(.*?)["']?\)$/);
-  if(!match)return Promise.resolve();
-  return new Promise(resolve=>{const image=new Image();image.onload=resolve;image.onerror=resolve;image.src=match[1];if(image.complete)resolve();});
+}
+const ertPdfImageCache=new Map();
+async function getPdfPhoto(p){
+ if(!p)return null;
+ if(p.photo)return p.photo;
+ if(!p.photoAtlas||!Number.isInteger(p.photoIndex))return null;
+ const key=p.photoAtlas+"#"+p.photoIndex;
+ if(ertPdfImageCache.has(key))return ertPdfImageCache.get(key);
+ const task=(async()=>{
+  const atlas=await loadPdfImage(p.photoAtlas);
+  const tileW=Math.floor(atlas.naturalWidth/5),tileH=Math.floor(atlas.naturalHeight/5);
+  const sx=(p.photoIndex%5)*tileW,sy=Math.floor(p.photoIndex/5)*tileH;
+  const sw=p.photoIndex%5===4?atlas.naturalWidth-sx:tileW;
+  const sh=Math.floor(p.photoIndex/5)===4?atlas.naturalHeight-sy:tileH;
+  const canvas=document.createElement("canvas");
+  canvas.width=sw;canvas.height=sh;
+  const ctx=canvas.getContext("2d");
+  ctx.drawImage(atlas,sx,sy,sw,sh,0,0,sw,sh);
+  return canvas.toDataURL("image/png");
+ })();
+ ertPdfImageCache.set(key,task);
+ try{return await task}catch(error){ertPdfImageCache.delete(key);throw error}
+}
+function fitPdfText(doc,text,maxWidth,baseSize,minSize=5){
+ let size=baseSize;
+ while(size>minSize){doc.setFontSize(size);if(doc.getTextWidth(String(text||""))<=maxWidth)break;size-=.25}
+ doc.setFontSize(Math.max(minSize,size));
+}
+async function buildErtVectorPdf(){
+ const {jsPDF}=window.jspdf;
+ if(!jsPDF)throw new Error("โหลดเครื่องมือสร้าง PDF ไม่สำเร็จ กรุณารีเฟรชหน้าแล้วลองอีกครั้ง");
+ const dateValue=$("chartDate").value;
+ const date=dateValue?new Date(dateValue+"T00:00:00"):new Date();
+ const dateText=date.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"2-digit",year:"numeric"});
+ const pdf=new jsPDF({orientation:"landscape",unit:"pt",format:[1008,612],compress:true});
+ const PT=72,x0=.7*PT,tableY=1.55*PT,tableW=12*PT,labelW=1.45*PT,gap=.1*PT;
+ const colW=(tableW-labelW-5*gap)/5;
+ const photoH=1.27*PT,rowH=.22*PT,shiftH=1.93*PT;
+ const dataX=x0+labelW+gap;
+ const addContained=(data,boxX,boxY,boxW,boxH,format)=>{
+  if(!data)return;
+  const props=pdf.getImageProperties(data);
+  const scale=Math.min(boxW/props.width,boxH/props.height);
+  const w=props.width*scale,h=props.height*scale;
+  pdf.addImage(data,format||props.fileType||"PNG",boxX+(boxW-w)/2,boxY+(boxH-h)/2,w,h,undefined,"FAST");
+ };
+ // Logo and title remain separate high-resolution/vector elements.
+ try{const logo=await loadPdfImage("./1795254077344.jpg");const c=document.createElement("canvas");c.width=logo.naturalWidth;c.height=logo.naturalHeight;c.getContext("2d").drawImage(logo,0,0);addContained(c.toDataURL("image/png"),x0+(.0*PT),.25*PT,1.55*PT,1.12*PT,"PNG");}
+ catch(error){console.warn("ERT logo unavailable:",error)}
+ pdf.setTextColor(0,0,0);pdf.setFont("helvetica","bold");pdf.setFontSize(17);
+ pdf.text("TODAY ERT CHART",x0+1.55*PT+gap+(12*PT-1.55*PT-gap)/2,.25*PT+49,{align:"center"});
+ pdf.setFont("helvetica","normal");pdf.setFontSize(9);
+ pdf.text(dateText,x0+1.55*PT+gap+(12*PT-1.55*PT-gap)/2,.25*PT+64,{align:"center"});
+ // Column headings
+ let y=tableY;
+ roles.forEach((role,index)=>{
+  const x=dataX+index*(colW+gap);
+  pdf.setDrawColor(0,0,0);pdf.setLineWidth(1.2);pdf.rect(x,y,colW,.23*PT);
+  pdf.setFont("helvetica","normal");pdf.setFontSize(9);
+  pdf.text(role.label,x+colW/2,y+.23*PT/2+3,{align:"center"});
  });
- await Promise.all([...imageWaits,...atlasWaits]);
- if(document.fonts?.ready)await document.fonts.ready;
+ y+=.23*PT+.07*PT;
+ const logoTasks=[];
+ for(let si=0;si<shifts.length;si++){
+  const sh=shifts[si],sy=y+si*(shiftH+.05*PT);
+  // Left-side shift and row labels
+  pdf.setLineWidth(1.2);pdf.setDrawColor(0,0,0);pdf.rect(x0,sy,labelW,shiftH);
+  const rowTop=sy+photoH;
+  pdf.line(x0,rowTop+rowH,x0+labelW,rowTop+rowH);
+  pdf.line(x0,rowTop+2*rowH,x0+labelW,rowTop+2*rowH);
+  pdf.line(x0,rowTop+3*rowH,x0+labelW,rowTop+3*rowH);
+  pdf.setFont("helvetica","normal");pdf.setFontSize(9);
+  pdf.text(sh.label.toLowerCase()+" shift",x0+labelW/2,sy+18,{align:"center"});
+  pdf.setFontSize(8);
+  pdf.text("Response Time",x0+labelW/2,sy+photoH-24,{align:"center"});
+  pdf.text(sh.time.replace("–","-"),x0+labelW/2,sy+photoH-12,{align:"center"});
+  ["Name","Phone NO.","Fist Aider"].forEach((label,i)=>pdf.text(label,x0+labelW/2,rowTop+(i+.5)*rowH+3,{align:"center"}));
+  for(let ri=0;ri<roles.length;ri++){
+   const p=personById(currentPerson(sh.id,roles[ri].id));
+   const cx=dataX+ri*(colW+gap);
+   pdf.setLineWidth(1.2);pdf.rect(cx,sy,colW,shiftH);
+   pdf.line(cx,rowTop,cx+colW,rowTop);
+   pdf.line(cx,rowTop+rowH,cx+colW,rowTop+rowH);
+   pdf.line(cx,rowTop+2*rowH,cx+colW,rowTop+2*rowH);
+   pdf.line(cx,rowTop+3*rowH,cx+colW,rowTop+3*rowH);
+   if(p){
+    const photo=await getPdfPhoto(p);
+    if(photo){
+     const pad=2.52,boxW=colW-2*pad,boxH=photoH-2*pad;
+     addContained(photo,cx+pad,sy+pad,boxW,boxH,photo.startsWith("data:image/jpeg")?"JPEG":"PNG");
+    }
+    const name=p.name||"",phone=p.phone||"";
+    pdf.setFont("helvetica","bold");fitPdfText(pdf,name,colW-4,7.7,5);
+    pdf.text(name,cx+colW/2,rowTop+rowH/2+2.7,{align:"center",maxWidth:colW-4});
+    pdf.setFont("helvetica","normal");fitPdfText(pdf,phone,colW-4,8.5,5.5);
+    pdf.text(phone,cx+colW/2,rowTop+1.5*rowH+2.7,{align:"center",maxWidth:colW-4});
+    // Draw a crisp vector check mark rather than a raster glyph.
+    pdf.setLineWidth(1.5);pdf.line(cx+colW/2-4,rowTop+2.5*rowH+1,cx+colW/2-1,rowTop+2.5*rowH+4);
+    pdf.line(cx+colW/2-1,rowTop+2.5*rowH+4,cx+colW/2+5,rowTop+2.5*rowH-3);
+   }
+  }
+ }
+ return pdf;
 }
 $("printBtn").onclick=async()=>{
- const btn=$("printBtn");
- const oldLabel=btn.textContent;
+ const btn=$("printBtn"),oldLabel=btn.textContent;
  const previewWindow=window.open("about:blank","_blank");
  btn.disabled=true;btn.textContent="กำลังสร้าง PDF...";
  try{
-  if(!window.html2canvas||!window.jspdf?.jsPDF)throw new Error("โหลดเครื่องมือสร้าง PDF ไม่สำเร็จ กรุณารีเฟรชหน้าแล้วลองอีกครั้ง");
-  renderPrintSheet();
-  await waitForPrintImages();
-  document.documentElement.classList.add("pdf-export");
-  document.body.classList.add("pdf-export");
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const page=$("printSheet").querySelector(".ert-print-page");
-  const canvas=await html2canvas(page,{backgroundColor:"#ffffff",scale:3,useCORS:true,allowTaint:false,width:1344,height:816,windowWidth:1344,windowHeight:816,scrollX:0,scrollY:0,logging:false});
-  const image=canvas.toDataURL("image/jpeg",0.98);
-  const {jsPDF}=window.jspdf;
-  const pdf=new jsPDF({orientation:"landscape",unit:"pt",format:[1008,612],compress:true});
-  pdf.addImage(image,"JPEG",0,0,1008,612,undefined,"FAST");
-  const blob=pdf.output("blob");
-  const pdfUrl=URL.createObjectURL(blob);
-  if(previewWindow){previewWindow.location.href=pdfUrl;}else{const link=document.createElement("a");link.href=pdfUrl;link.download="ERT-Chart-"+($("chartDate").value||"date")+".pdf";link.click();}
+  if(!window.jspdf?.jsPDF)throw new Error("โหลดเครื่องมือสร้าง PDF ไม่สำเร็จ กรุณารีเฟรชหน้าแล้วลองอีกครั้ง");
+  const pdf=await buildErtVectorPdf();
+  const blob=pdf.output("blob"),pdfUrl=URL.createObjectURL(blob);
+  if(previewWindow){previewWindow.location.href=pdfUrl;}
+  else{const link=document.createElement("a");link.href=pdfUrl;link.download="ERT-Chart-"+($("chartDate").value||"date")+".pdf";link.click();}
  }catch(err){
+  if(previewWindow)previewWindow.close();
   console.error("ERT PDF export:",err);
   alert(err.message||"ไม่สามารถสร้าง PDF ได้");
- }finally{
-  document.documentElement.classList.remove("pdf-export");
-  document.body.classList.remove("pdf-export");
-  btn.disabled=false;btn.textContent=oldLabel;
- }
+ }finally{btn.disabled=false;btn.textContent=oldLabel}
 };
 const ERT_SUPABASE_URL="https://nldoneixnuapuzpeeznl.supabase.co";
 const ERT_SUPABASE_KEY="sb_publishable_igE41YhbVSgCQijy3nTCPg_3C-PyGiI";
