@@ -52,11 +52,40 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}\n.print-me
  .person{margin-top:0!important;min-height:60px!important}.avatar{width:52px!important;height:58px!important;flex-basis:52px!important}
  .person-info b{font-size:10px!important}.person-info small{font-size:9px!important}
 }
+ 
+#printSheet{display:none}
+@media print{
+ @page{size:A4 landscape;margin:5mm}
+ html,body{width:287mm!important;height:200mm!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+ body{font-family:Arial,"Noto Sans Thai",sans-serif!important;color:#111!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body>header,body>.print-meta,body>main{display:none!important}
+ #printSheet{display:block!important;width:277mm!important;height:190mm!important;margin:0 auto!important;overflow:hidden!important;background:#fff!important}
+ .ert-print-head{height:21mm;display:grid;grid-template-columns:29mm 1fr 29mm;align-items:center}
+ .ert-print-logo{width:24mm;height:20mm;object-fit:contain;justify-self:start}
+ .ert-print-title{text-align:center;line-height:1.15}
+ .ert-print-title strong{display:block;font-size:17pt;font-weight:800;letter-spacing:.3px}
+ .ert-print-title span{display:block;font-size:9pt;margin-top:2mm}
+ .ert-print-table{width:100%;height:168mm;border-collapse:collapse;table-layout:fixed;font-size:8pt;color:#111}
+ .ert-print-table th,.ert-print-table td{border:1.2px solid #111;text-align:center;vertical-align:middle;padding:1mm}
+ .ert-print-table thead th{height:8mm;font-size:8.5pt;font-weight:500}
+ .ert-print-table .shift-cell{width:12%;font-size:8.5pt;font-weight:500;white-space:normal}
+ .ert-print-table .photo-row td{height:39mm;padding:0}
+ .ert-print-table .photo-cell{height:39mm;position:relative;overflow:hidden}
+ .ert-print-table .photo-crop{position:relative;width:100%;height:100%;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center}
+ .ert-print-table .photo-crop img{width:100%;height:100%;object-fit:contain;display:block}
+ .ert-print-table .photo-crop .atlas{position:absolute;width:500%;height:500%;max-width:none;object-fit:fill}
+ .ert-print-table .blank-mark{font-size:18pt;font-weight:700;line-height:1}
+ .ert-print-table .name-row td{height:7mm;font-size:7.3pt;font-weight:700;white-space:nowrap;overflow:hidden}
+ .ert-print-table .phone-row td{height:6mm;font-size:8pt}
+ .ert-print-table .aid-row td{height:6mm;font-size:8pt}
+ .ert-print-table .section-gap td{height:1.5mm;border:0!important;padding:0!important}
+}
 </style>
 </head>
 <body>
 <header><div class="head"><div class="brand"><b>HOTEL SECURITY</b>EMERGENCY RESPONSE TEAM · ERT CHART</div><div class="headnote">Security Portal · ERT Staff Assignment</div></div></header>
 <div class="print-meta" id="printDateLine"></div>
+<section id="printSheet" aria-hidden="true"></section>
 <main>
 <div class="toolbar">
  <div class="field"><label for="chartDate">วันที่จัดทำ ERT Chart</label><input id="chartDate" type="date"></div>
@@ -205,7 +234,33 @@ $("addStaff").onclick=async()=>{const name=$("staffName").value.trim();if(!name)
 $("cancelEdit").onclick=clearForm;
 $("manageBtn").onclick=()=>{$("staffPanel").classList.toggle("hidden");$("staffPanel").scrollIntoView({behavior:"smooth",block:"start"})};
 $("closeManage").onclick=()=>$("staffPanel").classList.add("hidden");
-$("printBtn").onclick=()=>window.print();
+function printImageCell(p){
+ if(!p)return '<div class="photo-crop"><span class="blank-mark">■</span></div>';
+ if(p.photoAtlas&&Number.isInteger(p.photoIndex)){
+  const col=p.photoIndex%5,row=Math.floor(p.photoIndex/5);
+  return '<div class="photo-crop"><img class="atlas" src="'+escapeHtml(p.photoAtlas)+'" style="left:-'+(col*100)+'%;top:-'+(row*100)+'%"></div>';
+ }
+ if(p.photo)return '<div class="photo-crop"><img src="'+escapeHtml(p.photo)+'" alt=""></div>';
+ return '<div class="photo-crop"><span class="blank-mark">■</span></div>';
+}
+function renderPrintSheet(){
+ const dateValue=$("chartDate").value;
+ const date=dateValue?new Date(dateValue+"T00:00:00"):new Date();
+ const dateText=date.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"2-digit",year:"numeric"});
+ let html='<div class="ert-print-head"><img class="ert-print-logo" src="./1795254077344.jpg" alt="Khao Chi Chan Pattaya"><div class="ert-print-title"><strong>TODAY ERT CHART</strong><span>'+escapeHtml(dateText)+'</span></div><div></div></div>';
+ html+='<table class="ert-print-table"><colgroup><col style="width:12%"><col style="width:17.6%"><col style="width:17.6%"><col style="width:17.6%"><col style="width:17.6%"><col style="width:17.6%"></colgroup><thead><tr><th></th>'+roles.map(r=>'<th>'+escapeHtml(r.label)+'</th>').join("")+'</tr></thead><tbody>';
+ shifts.forEach((sh,index)=>{
+  const names=roles.map(r=>personById(currentPerson(sh.id,r.id)));
+  html+='<tr class="photo-row"><td class="shift-cell">'+escapeHtml(sh.label.toLowerCase()+' shift')+'<br><br>Response Time '+escapeHtml(sh.time.replace("–","-"))+'</td>'+names.map(p=>'<td class="photo-cell">'+printImageCell(p)+'</td>').join("")+'</tr>';
+  html+='<tr class="name-row"><td>Name</td>'+names.map(p=>'<td>'+escapeHtml(p?.name||"")+'</td>').join("")+'</tr>';
+  html+='<tr class="phone-row"><td>Phone NO.</td>'+names.map(p=>'<td>'+escapeHtml(p?.phone||"")+'</td>').join("")+'</tr>';
+  html+='<tr class="aid-row"><td>Fist Aider</td>'+names.map(p=>'<td>'+(p?'✓':'')+'</td>').join("")+'</tr>';
+  if(index<shifts.length-1)html+='<tr class="section-gap"><td colspan="6"></td></tr>';
+ });
+ html+='</tbody></table>';
+ $("printSheet").innerHTML=html;
+}
+$("printBtn").onclick=()=>{renderPrintSheet();window.print();};
 const ERT_SUPABASE_URL="https://nldoneixnuapuzpeeznl.supabase.co";
 const ERT_SUPABASE_KEY="sb_publishable_igE41YhbVSgCQijy3nTCPg_3C-PyGiI";
 const ertDb=window.supabase?.createClient(ERT_SUPABASE_URL,ERT_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
