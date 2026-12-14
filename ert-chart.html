@@ -117,7 +117,7 @@ body.pdf-export .ert-print-empty{width:.16in;height:.06in;background:#000;displa
  <div class="field"><label for="chartRef">ชื่อชุดข้อมูล</label><input id="chartRef" value="Daily ERT Chart" readonly></div>
  <div class="spacer"></div>
  <button class="secondary" id="manageBtn">จัดการรายชื่อพนักงาน</button>
- <button class="outline" id="printBtn">สร้าง / บันทึก PDF</button>
+ <button class="outline" id="printBtn">ดูตัวอย่าง / บันทึก PDF</button>
  <button class="primary" id="saveBtn">บันทึก ERT Chart</button>
 </div>
 <div class="status" id="statusLine">เลือกวันที่และกำหนดพนักงานประจำแต่ละกะได้ ระบบบันทึกข้อมูลลงฐานข้อมูลกลางของ Security Portal</div>
@@ -303,6 +303,7 @@ async function waitForPrintImages(){
 $("printBtn").onclick=async()=>{
  const btn=$("printBtn");
  const oldLabel=btn.textContent;
+ const previewWindow=window.open("about:blank","_blank");
  btn.disabled=true;btn.textContent="กำลังสร้าง PDF...";
  try{
   if(!window.html2canvas||!window.jspdf?.jsPDF)throw new Error("โหลดเครื่องมือสร้าง PDF ไม่สำเร็จ กรุณารีเฟรชหน้าแล้วลองอีกครั้ง");
@@ -317,8 +318,9 @@ $("printBtn").onclick=async()=>{
   const {jsPDF}=window.jspdf;
   const pdf=new jsPDF({orientation:"landscape",unit:"pt",format:[1008,612],compress:true});
   pdf.addImage(image,"JPEG",0,0,1008,612,undefined,"FAST");
-  const date=$("chartDate").value||"ERT";
-  pdf.save("ERT-Chart-"+date+".pdf");
+  const blob=pdf.output("blob");
+  const pdfUrl=URL.createObjectURL(blob);
+  if(previewWindow){previewWindow.location.href=pdfUrl;}else{const link=document.createElement("a");link.href=pdfUrl;link.download="ERT-Chart-"+($("chartDate").value||"date")+".pdf";link.click();}
  }catch(err){
   console.error("ERT PDF export:",err);
   alert(err.message||"ไม่สามารถสร้าง PDF ได้");
