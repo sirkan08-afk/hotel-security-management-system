@@ -36,27 +36,9 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}\n.print-me
 @media(max-width:700px){header{padding:17px}.head{align-items:flex-start;flex-direction:column}main{padding:14px}.roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-grid{grid-template-columns:1fr}.toolbar .spacer{display:none}}
 @media(max-width:420px){.roster-grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.person-card .body{padding:10px}}
 
-@media print{
- @page{size:A4 landscape;margin:9mm}
- body{background:#fff!important;font-size:10px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- header{padding:8px 12px!important;background:#10243a!important}\n .print-meta{display:block!important;text-align:right;font-size:10px;font-weight:700;color:#334155;margin:5px 0 7px!important}
- .head{max-width:none!important}.brand b{font-size:15px!important}.headnote{font-size:10px!important}
- main{max-width:none!important;padding:8px 0!important}
- .toolbar,#staffPanel,.panel,footer,.status{display:none!important}
- .shift-panel{display:block!important;margin:8px 0 12px!important;break-inside:avoid!important;page-break-inside:avoid!important}
- .shift-head{margin:0 0 6px!important}.shift-head h2{font-size:13px!important}
- .roster-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important}
- .person-card{border:1px solid #cbd5df!important;break-inside:avoid!important}
- .person-card .role{min-height:0!important;padding:6px!important;font-size:10px!important}
- .person-card .body{padding:7px!important}.person-card select{display:none!important}
- .person{margin-top:0!important;min-height:60px!important}.avatar{width:52px!important;height:58px!important;flex-basis:52px!important}
- .person-info b{font-size:10px!important}.person-info small{font-size:9px!important}
-}
- 
-
 #printSheet{display:none}
 @media print{
- @page{size:14in 8.5in;margin:0}
+ @page{size:legal landscape;margin:0}
  html,body{width:14in!important;height:8.5in!important;min-height:8.5in!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
  body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;font-family:Arial,"Noto Sans Thai",sans-serif!important;color:#111!important}
  body>header,body>.print-meta,body>main{display:none!important}
