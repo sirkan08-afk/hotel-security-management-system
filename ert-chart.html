@@ -81,7 +81,7 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}\n.print-me
  .ert-print-person{height:1.93in;border:1.4px solid #111;display:grid;grid-template-rows:1.27in .22in .22in .22in;min-width:0;overflow:hidden}
  .ert-print-photo{width:100%;height:1.27in;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
  .ert-print-photo img{width:100%;height:100%;object-fit:contain;display:block}
- .ert-print-photo img.atlas{position:relative;width:500%;height:500%;max-width:none;flex:0 0 500%;object-fit:fill}
+ .ert-print-atlas{display:block;width:.952in;height:1.27in;max-width:100%;flex:0 0 auto;background-size:500% 500%;background-repeat:no-repeat;background-color:#fff}
  .ert-print-row{border-top:1px solid #111;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;padding:0 1px;white-space:nowrap;overflow:hidden;font-size:8.5pt;line-height:1}
  .ert-print-row.person-name{font-size:7.7pt;font-weight:700}
  .ert-print-row.person-phone{font-size:8.5pt}
@@ -270,10 +270,17 @@ function renderPrintSheet(){
 }
 async function waitForPrintImages(){
  const images=Array.from($("printSheet").querySelectorAll("img"));
- await Promise.all(images.map(img=>{
+ const imageWaits=images.map(img=>{
   if(img.complete&&img.naturalWidth>0)return Promise.resolve();
   return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;});
- }));
+ });
+ const atlasWaits=Array.from($("printSheet").querySelectorAll(".ert-print-atlas")).map(el=>{
+  const bg=getComputedStyle(el).backgroundImage;
+  const match=bg.match(/^url\(["']?(.*?)["']?\)$/);
+  if(!match)return Promise.resolve();
+  return new Promise(resolve=>{const image=new Image();image.onload=resolve;image.onerror=resolve;image.src=match[1];if(image.complete)resolve();});
+ });
+ await Promise.all([...imageWaits,...atlasWaits]);
  if(document.fonts?.ready)await document.fonts.ready;
 }
 $("printBtn").onclick=async()=>{
