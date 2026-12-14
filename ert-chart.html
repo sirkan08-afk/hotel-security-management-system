@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#10243a">
 <title>ERT Chart | Security Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="ert-source-data.js?v=2"></script>
+<script src="ert-source-data.js?v=3"></script>
 <style>
 :root{--navy:#10243a;--blue:#1d4668;--bg:#f2f5f8;--line:#e1e7ed;--muted:#718096;--green:#16845b;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172b3d;font:14px Arial,"Noto Sans Thai",sans-serif}
@@ -86,7 +86,7 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}
  <div class="panel-head"><h2>สรุปการจัดเวร</h2><button class="outline" id="previewBtn">ดูตัวอย่างสรุป</button></div>
  <div class="preview-grid" id="previewGrid"></div>
 </section>
-<div class="note"><b>หมายเหตุ:</b> นำเข้ารายชื่อ 25 คนจาก Employee Database ในไฟล์ ERTChart_December_Prototype.xlsx แล้ว พร้อมข้อมูลเวรวันที่ 13 Dec 2026 ตามแผ่นงานต้นฉบับ รูป Photo 11 จับคู่กับ K.Amonsak ตามที่ยืนยันไว้ ส่วน Photo ID อื่นยังรอจับคู่ และยังคงรูปแบบเลือกวันที่และ 3 กะในหน้าเดียว; รูปภาพจะแสดงเมื่อมีไฟล์ภาพในระบบ</div>
+<div class="note"><b>หมายเหตุ:</b> นำเข้ารายชื่อพนักงาน 25 คนพร้อมการจับคู่รูปจาก Photo Library แล้ว ใช้ภาพต้นฉบับความละเอียดเต็มจาก GitHub Repository และใช้ภาพล่าสุดของ K.Jitsupong เพียงภาพเดียว เลือกวันที่เพื่อจัดเวรได้ครบทั้ง 3 กะในหน้าเดียว</div>
 <footer>HOTEL SECURITY MANAGEMENT SYSTEM · ERT CHART MODULE</footer>
 </main>
 <script>
@@ -136,16 +136,29 @@ night:{front:"src08",security:"",engineer:"src02",sct:"src21",mod:""}
 
 const importedStaff=(window.ERT_SOURCE_DATA?.staff||sourceStaff).map(p=>({...p,photoId:Array.isArray(p.photoId)?p.photoId.join(", "):(p.photoId||""),dept:p.dept||"ไม่ระบุ",role:p.role||"all",photo:p.photo||""}));
 const importedCharts=window.ERT_SOURCE_DATA?.charts||sourceCharts;
-let staff=read("ert_demo_staff",null);
-let charts=read("ert_demo_charts",null);
-if(!Array.isArray(staff)||staff.length!==importedStaff.length){
- staff=importedStaff;charts=charts||importedCharts;
-}else{
- const photoMeta=new Map(importedStaff.map(p=>[p.id,p]));
- staff=staff.map(p=>{const meta=photoMeta.get(p.id);return meta?{...meta,...p,photoAtlas:meta.photoAtlas,photoIndex:meta.photoIndex,photoId:meta.photoId}:p});
-}
-if(!charts)charts=importedCharts;
-localStorage.setItem("ert_data_version","3");
+const savedStaff=read("ert_demo_staff",null);
+const savedCharts=read("ert_demo_charts",null);
+const normName=value=>String(value||"").trim().replace(/\\s+/g," ").toLowerCase();
+const importedByName=new Map(importedStaff.map(p=>[normName(p.name),p]));
+const legacyIdMap=new Map(sourceStaff.map(p=>[p.id,importedByName.get(normName(p.name))?.id]).filter(x=>x[1]));
+const customStaff=Array.isArray(savedStaff)?savedStaff.filter(p=>!importedStaff.some(base=>base.id===p.id||normName(base.name)===normName(p.name))&&!/^src\\d+$/i.test(p.id||"")):[];
+staff=importedStaff.map(base=>{
+ const saved=Array.isArray(savedStaff)?savedStaff.find(p=>p.id===base.id):null;
+ if(!saved)return {...base};
+ return {...base,...saved,id:base.id,photoAtlas:base.photoAtlas,photoIndex:base.photoIndex,photoId:base.photoId,roles:base.roles,dept:saved.dept&&saved.dept!=="ไม่ระบุ"?saved.dept:base.dept,role:saved.role&&saved.role!=="all"?saved.role:base.role};
+}).concat(customStaff);
+charts={...importedCharts,...(savedCharts||{})};
+const validStaffIds=new Set(staff.map(p=>p.id));
+Object.values(charts).forEach(day=>{
+ Object.values(day||{}).forEach(shift=>{
+  Object.keys(shift||{}).forEach(role=>{
+   const value=shift[role];
+   if(legacyIdMap.has(value))shift[role]=legacyIdMap.get(value);
+   else if(value&&!validStaffIds.has(value))shift[role]="";
+  });
+ });
+});
+localStorage.setItem("ert_data_version","4");
 localStorage.setItem("ert_demo_staff",JSON.stringify(staff));
 localStorage.setItem("ert_demo_charts",JSON.stringify(charts));
 
@@ -153,7 +166,7 @@ let departments=read("ert_demo_departments",defaultDepts);
 let editingId=null,selectedPhotos={};
 const $=id=>document.getElementById(id);
 function localDate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
-$("chartDate").value=charts["2026-12-13"]?"2026-12-13":localDate();
+$("chartDate").value=localDate();
 function saveLocal(){localStorage.setItem("ert_demo_staff",JSON.stringify(staff));localStorage.setItem("ert_demo_charts",JSON.stringify(charts));localStorage.setItem("ert_demo_departments",JSON.stringify(departments))}
 function getChart(){return charts[$("chartDate").value]||{}}
 function currentPerson(shift,role){return getChart()?.[shift]?.[role]||""}
