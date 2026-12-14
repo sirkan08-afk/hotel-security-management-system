@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10243a">
 <title>ERT Chart | Security Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ert-source-data.js"></script>
 <style>
 :root{--navy:#10243a;--blue:#1d4668;--bg:#f2f5f8;--line:#e1e7ed;--muted:#718096;--green:#16845b;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172b3d;font:14px Arial,"Noto Sans Thai",sans-serif}
@@ -45,7 +47,7 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}
  <button class="secondary" id="manageBtn">จัดการรายชื่อพนักงาน</button>
  <button class="primary" id="saveBtn">บันทึก ERT Chart</button>
 </div>
-<div class="status" id="statusLine">เลือกวันที่และกำหนดพนักงานประจำแต่ละกะได้ ระบบทดลองนี้เก็บข้อมูลไว้ในเบราว์เซอร์เครื่องนี้</div>
+<div class="status" id="statusLine">เลือกวันที่และกำหนดพนักงานประจำแต่ละกะได้ ระบบบันทึกข้อมูลลงฐานข้อมูลกลางของ Security Portal</div>
 <section class="shift-panel" id="morning"><div class="shift-head"><h2>Morning Shift</h2><span class="shift-time">07:00 – 15:00</span></div><div class="roster-grid" id="grid-morning"></div></section>
 <section class="shift-panel" id="afternoon"><div class="shift-head"><h2>Afternoon Shift</h2><span class="shift-time">15:00 – 23:00</span></div><div class="roster-grid" id="grid-afternoon"></div></section>
 <section class="shift-panel" id="night"><div class="shift-head"><h2>Night Shift</h2><span class="shift-time">23:00 – 07:00</span></div><div class="roster-grid" id="grid-night"></div></section>
@@ -59,14 +61,14 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}
   <div><label>Photo ID (จาก Photo Library)</label><input id="staffPhotoId" placeholder="เช่น Photo 11"></div><div class="wide"><label>รูปพนักงาน (อัปโหลดเพื่อแสดงในหน้า Portal)</label><input id="staffPhoto" type="file" accept="image/*"></div>
   <div class="form-actions"><button class="success" id="addStaff">เพิ่มพนักงาน</button><button class="secondary hidden" id="cancelEdit">ยกเลิกแก้ไข</button></div>
  </div>
- <div class="note">ระยะทดลอง: รายชื่อ 25 คนถูกนำเข้าจาก Excel แล้ว แผนกไม่ได้ระบุไว้ในไฟล์จึงตั้งเป็น “ไม่ระบุ” และยังเลือกได้ทุกตำแหน่ง ข้อมูลที่แก้ไขในหน้านี้ยังอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
+ <div class="note">ระยะทดลอง: รายชื่อ 25 คนถูกนำเข้าจาก Excel แล้ว แผนกไม่ได้ระบุไว้ในไฟล์จึงตั้งเป็น “ไม่ระบุ” และยังเลือกได้ทุกตำแหน่ง ข้อมูลรายชื่อที่แก้ไขในหน้านี้ยังจัดเก็บในเบราว์เซอร์เครื่องนี้</div>
  <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>รูป</th><th>ชื่อพนักงาน</th><th>เบอร์โทร</th><th>แผนก</th><th>ตำแหน่ง ERT</th><th>Photo ID</th><th>จัดการ</th></tr></thead><tbody id="staffRows"></tbody></table></div>
 </section>
 <section class="panel">
  <div class="panel-head"><h2>สรุปการจัดเวร</h2><button class="outline" id="previewBtn">ดูตัวอย่างสรุป</button></div>
  <div class="preview-grid" id="previewGrid"></div>
 </section>
-<div class="note"><b>หมายเหตุ:</b> นำเข้ารายชื่อ 25 คนจาก Employee Database ในไฟล์ ERTChart_December_Prototype.xlsx แล้ว พร้อมข้อมูลเวรวันที่ 13 Dec 2026 ตามแผ่นงานต้นฉบับ รูป Photo 11 จับคู่กับ K.Amonsak ตามที่ยืนยันไว้ ส่วน Photo ID อื่นยังรอจับคู่ และยังไม่สร้าง PDF จนกว่าจะทำแม่แบบให้ตรงต้นฉบับ</div>
+<div class="note"><b>หมายเหตุ:</b> นำเข้ารายชื่อ 25 คนจาก Employee Database ในไฟล์ ERTChart_December_Prototype.xlsx แล้ว พร้อมข้อมูลเวรวันที่ 13 Dec 2026 ตามแผ่นงานต้นฉบับ รูป Photo 11 จับคู่กับ K.Amonsak ตามที่ยืนยันไว้ ส่วน Photo ID อื่นยังรอจับคู่ และยังคงรูปแบบเลือกวันที่และ 3 กะในหน้าเดียว; รูปภาพจะแสดงเมื่อมีไฟล์ภาพในระบบ</div>
 <footer>HOTEL SECURITY MANAGEMENT SYSTEM · ERT CHART MODULE</footer>
 </main>
 <script>
@@ -114,11 +116,15 @@ afternoon:{front:"src09",security:"src25",engineer:"src13",sct:"src21",mod:"src1
 night:{front:"src08",security:"",engineer:"src02",sct:"src21",mod:""}
 }};
 
+const importedStaff=(window.ERT_SOURCE_DATA?.staff||sourceStaff).map(p=>({...p,photoId:Array.isArray(p.photoId)?p.photoId.join(", "):(p.photoId||""),dept:p.dept||"ไม่ระบุ",role:p.role||"all",photo:p.photo||""}));
+const importedCharts=window.ERT_SOURCE_DATA?.charts||sourceCharts;
 let staff=read("ert_demo_staff",null);
 let charts=read("ert_demo_charts",null);
-if(!Array.isArray(staff)||staff.length===0){staff=sourceStaff;localStorage.setItem("ert_demo_staff",JSON.stringify(staff));}
-if(!charts){charts=sourceCharts;localStorage.setItem("ert_demo_charts",JSON.stringify(charts));}
-else if(!charts["2026-12-13"]){charts={...sourceCharts,...charts};localStorage.setItem("ert_demo_charts",JSON.stringify(charts));}
+if(localStorage.getItem("ert_data_version")!=="2"||!Array.isArray(staff)||staff.length!==importedStaff.length){
+ staff=importedStaff;charts=importedCharts;localStorage.setItem("ert_data_version","2");
+ localStorage.setItem("ert_demo_staff",JSON.stringify(staff));localStorage.setItem("ert_demo_charts",JSON.stringify(charts));
+}else if(!charts){charts=importedCharts;localStorage.setItem("ert_demo_charts",JSON.stringify(charts));}
+
 let departments=read("ert_demo_departments",defaultDepts);
 let editingId=null,selectedPhotos={};
 const $=id=>document.getElementById(id);
@@ -130,7 +136,7 @@ function currentPerson(shift,role){return getChart()?.[shift]?.[role]||""}
 function personById(id){return staff.find(p=>p.id===id)}
 function renderSlots(){
  shifts.forEach(sh=>{const grid=$("grid-"+sh.id);grid.innerHTML="";
- roles.forEach(role=>{const selected=currentPerson(sh.id,role.id);const options=staff.filter(p=>p.role==="all"||p.role===role.id||p.dept===role.dept).sort((a,b)=>a.name.localeCompare(b.name));
+ roles.forEach(role=>{const selected=currentPerson(sh.id,role.id);const options=staff.filter(p=>p.role==="all"||p.role===role.id||(Array.isArray(p.roles)&&p.roles.includes(role.id))||p.dept===role.dept).sort((a,b)=>a.name.localeCompare(b.name));
  const card=document.createElement("article");card.className="person-card";
  const title=document.createElement("div");title.className="role";title.textContent=role.label;card.append(title);
  const body=document.createElement("div");body.className="body";const select=document.createElement("select");select.setAttribute("aria-label",role.label);select.innerHTML='<option value="">— เลือกพนักงาน —</option>'+options.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join("");select.value=selected;
@@ -140,13 +146,13 @@ function renderSlots(){
 }
 function renderPerson(shift,role,body,id){body.querySelector(".person")?.remove();const wrap=document.createElement("div");wrap.className="person";const p=personById(id);
  if(!p){wrap.innerHTML='<div class="avatar">PHOTO</div><div class="person-info"><span class="empty">ยังไม่ได้เลือกพนักงาน</span></div>'}
- else{const av=document.createElement("div");av.className="avatar";if(p.photo){const img=document.createElement("img");img.src=p.photo;av.append(img)}else av.textContent="NO PHOTO";const info=document.createElement("div");info.className="person-info";const name=document.createElement("b");name.textContent=p.name;const phone=document.createElement("small");phone.textContent=p.phone||"ไม่ระบุเบอร์โทร";info.append(name,phone);wrap.append(av,info)}
+ else{const av=document.createElement("div");av.className="avatar";if(p.photo){const img=document.createElement("img");img.src=p.photo;av.append(img)}else av.textContent=p.photoId?"PHOTO "+String(p.photoId).replace(/^Photo /i,""):"NO PHOTO";const info=document.createElement("div");info.className="person-info";const name=document.createElement("b");name.textContent=p.name;const phone=document.createElement("small");phone.textContent=p.phone||"ไม่ระบุเบอร์โทร";info.append(name,phone);wrap.append(av,info)}
  if(!p){}else{}body.append(wrap)
 }
 function renderDepartments(){const sel=$("staffDept");sel.innerHTML=departments.map(d=>'<option>'+escapeHtml(d)+'</option>').join("")}
 function renderRoles(){ $("staffRole").innerHTML='<option value="all">เลือกได้ทุกตำแหน่ง</option>'+roles.map(r=>'<option value="'+r.id+'">'+escapeHtml(r.label)+'</option>').join("")}
 function renderStaff(){const body=$("staffRows");body.innerHTML="";if(!staff.length){body.innerHTML='<tr><td colspan="7" class="empty">ยังไม่มีรายชื่อพนักงาน — เพิ่มรายชื่อทดลองได้ด้านบน</td></tr>';return}
- staff.forEach(p=>{const tr=document.createElement("tr");const photo=document.createElement("td");if(p.photo){const img=document.createElement("img");img.className="mini-photo";img.src=p.photo;photo.append(img)}else photo.textContent="—";
+ staff.forEach(p=>{const tr=document.createElement("tr");const photo=document.createElement("td");if(p.photo){const img=document.createElement("img");img.className="mini-photo";img.src=p.photo;photo.append(img)}else photo.textContent=p.photoId||"—";
  const vals=[p.name,p.phone||"—",p.dept,roles.find(r=>r.id===p.role)?.label||(p.role==="all"?"เลือกได้ทุกตำแหน่ง":"—"),p.photoId||"ยังไม่จับคู่"];tr.append(photo,...vals.map(v=>{const td=document.createElement("td");td.textContent=v;return td}));
  const actions=document.createElement("td");const edit=document.createElement("button");edit.className="secondary";edit.textContent="แก้ไข";edit.onclick=()=>editStaff(p.id);const del=document.createElement("button");del.className="danger";del.textContent="ลบ";del.style.marginLeft="5px";del.onclick=()=>deleteStaff(p.id);actions.append(edit,del);tr.append(actions);body.append(tr)})
 }
@@ -160,9 +166,32 @@ $("addStaff").onclick=async()=>{const name=$("staffName").value.trim();if(!name)
 $("cancelEdit").onclick=clearForm;
 $("manageBtn").onclick=()=>{$("staffPanel").classList.toggle("hidden");$("staffPanel").scrollIntoView({behavior:"smooth",block:"start"})};
 $("closeManage").onclick=()=>$("staffPanel").classList.add("hidden");
-$("saveBtn").onclick=()=>{const date=$("chartDate").value;if(!date){alert("กรุณาเลือกวันที่");return}saveLocal();$("statusLine").innerHTML='บันทึกข้อมูลทดลองของวันที่ <strong>'+date+'</strong> แล้วในเบราว์เซอร์นี้';};
-$("chartDate").onchange=()=>{renderSlots();renderPreview();$("statusLine").textContent="กำลังแสดง ERT Chart วันที่ "+$("chartDate").value+(charts[$("chartDate").value]?" · พบข้อมูลที่เคยบันทึกไว้":" · ยังไม่มีข้อมูลที่บันทึกไว้")};
+const ERT_SUPABASE_URL="https://nldoneixnuapuzpeeznl.supabase.co";
+const ERT_SUPABASE_KEY="sb_publishable_igE41YhbVSgCQijy3nTCPg_3C-PyGiI";
+const ertDb=window.supabase?.createClient(ERT_SUPABASE_URL,ERT_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+async function loadCloudChart(date){
+ if(!ertDb)return;
+ try{
+  const {data,error}=await ertDb.from("ert_chart_assignments").select("assignments").eq("chart_date",date).maybeSingle();
+  if(error)throw error;
+  if(data?.assignments){charts[date]=data.assignments;saveLocal();renderSlots();renderPreview();$("statusLine").innerHTML='โหลด ERT Chart วันที่ <strong>'+date+'</strong> จากฐานข้อมูลกลางแล้ว';}
+ }catch(err){console.warn("ERT cloud load:",err);$("statusLine").textContent="ไม่สามารถโหลดข้อมูลกลางได้: "+(err.message||"ตรวจสอบสิทธิ์การเข้าใช้งาน");}
+}
+$("saveBtn").onclick=async()=>{
+ const date=$("chartDate").value;if(!date){alert("กรุณาเลือกวันที่");return}
+ saveLocal();$("saveBtn").disabled=true;$("saveBtn").textContent="กำลังบันทึก...";
+ try{
+  if(!ertDb)throw new Error("ไม่พบการเชื่อมต่อฐานข้อมูล");
+  const {data:{session}}=await ertDb.auth.getSession();
+  if(!session)throw new Error("กรุณาเข้าสู่ระบบ Security Portal ก่อนบันทึก");
+  const {error}=await ertDb.from("ert_chart_assignments").upsert({chart_date:date,assignments:charts[date]||{},updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"chart_date"});
+  if(error)throw error;
+  $("statusLine").innerHTML='บันทึก ERT Chart วันที่ <strong>'+date+'</strong> ลงฐานข้อมูลกลางสำเร็จ';
+ }catch(err){$("statusLine").textContent="บันทึกไม่สำเร็จ: "+(err.message||"ตรวจสอบสิทธิ์ ADMIN/SECURITY");}
+ finally{$("saveBtn").disabled=false;$("saveBtn").textContent="บันทึก ERT Chart"}
+};
+$("chartDate").onchange=()=>{renderSlots();renderPreview();const d=$("chartDate").value;$("statusLine").textContent="กำลังแสดง ERT Chart วันที่ "+d+(charts[d]?" · พบข้อมูลเดิม":" · ยังไม่มีข้อมูลที่บันทึกไว้");loadCloudChart(d)};
 $("previewBtn").onclick=()=>{$("previewGrid").scrollIntoView({behavior:"smooth",block:"center"})};
-renderDepartments();renderRoles();renderStaff();renderSlots();renderPreview();
+renderDepartments();renderRoles();renderStaff();renderSlots();renderPreview();loadCloudChart($("chartDate").value);
 </script>
 </body></html>
