@@ -1,1 +1,0 @@
-# hotel-security-management-system
