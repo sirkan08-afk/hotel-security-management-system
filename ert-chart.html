@@ -73,7 +73,9 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}\n.print-me
  .ert-print-columns>div:first-child{border:0}
  .ert-print-shift{display:grid;grid-template-columns:1.45in repeat(5,minmax(0,1fr));column-gap:.1in;height:1.93in;margin-bottom:.05in}
  .ert-print-shift:last-child{margin-bottom:0}
- .ert-print-shift-label{border:1.4px solid #111;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:.12in .04in;font-size:9pt}
+ .ert-print-shift-label{border:1.4px solid #111;display:grid;grid-template-rows:1.27in .22in .22in .22in;text-align:center;font-size:9pt;min-width:0;overflow:hidden}
+ .ert-print-left-top{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.12in .04in;text-align:center}
+ .ert-print-left-row{border-top:1px solid #111;display:flex;align-items:center;justify-content:center;text-align:center;font-size:8.5pt;line-height:1}
  .ert-print-shift-label .shift-name{margin-top:.05in}
  .ert-print-shift-label .response-time{line-height:1.5}
  .ert-print-person{height:1.93in;border:1.4px solid #111;display:grid;grid-template-rows:1.27in .22in .22in .22in;min-width:0;overflow:hidden}
@@ -244,7 +246,7 @@ function printImageCell(p){
  if(!p)return '<div class="ert-print-photo"><span class="ert-print-empty"></span></div>';
  if(p.photoAtlas&&Number.isInteger(p.photoIndex)){
   const col=p.photoIndex%5,row=Math.floor(p.photoIndex/5);
-  return '<div class="ert-print-photo"><img class="atlas" src="'+escapeHtml(p.photoAtlas)+'" style="left:-'+(col*100)+'%;top:-'+(row*100)+'%"></div>';
+  return '<div class="ert-print-photo"><div class="ert-print-atlas" style="background-image:url(&quot;'+escapeHtml(p.photoAtlas)+'&quot;);background-position:'+((col/4)*100)+'% '+((row/4)*100)+'%"></div></div>';
  }
  if(p.photo)return '<div class="ert-print-photo"><img src="'+escapeHtml(p.photo)+'" alt=""></div>';
  return '<div class="ert-print-photo"><span class="ert-print-empty"></span></div>';
@@ -257,7 +259,7 @@ function renderPrintSheet(){
  html+='<div class="ert-print-table"><div class="ert-print-columns"><div></div>'+roles.map(r=>'<div>'+escapeHtml(r.label)+'</div>').join("")+'</div>';
  shifts.forEach(sh=>{
   const people=roles.map(r=>personById(currentPerson(sh.id,r.id)));
-  html+='<div class="ert-print-shift"><div class="ert-print-shift-label"><span class="shift-name">'+escapeHtml(sh.label.toLowerCase()+' shift')+'</span><span class="response-time">Response Time '+escapeHtml(sh.time.replace("–","-"))+'</span></div>';
+  html+='<div class="ert-print-shift"><div class="ert-print-shift-label"><div class="ert-print-left-top"><span class="shift-name">'+escapeHtml(sh.label.toLowerCase()+' shift')+'</span><span class="response-time">Response Time '+escapeHtml(sh.time.replace("–","-"))+'</span></div><div class="ert-print-left-row">Name</div><div class="ert-print-left-row">Phone NO.</div><div class="ert-print-left-row">Fist Aider</div></div>';
   people.forEach(p=>{
    html+='<div class="ert-print-person">'+printImageCell(p)+'<div class="ert-print-row person-name">'+escapeHtml(p?.name||"")+'</div><div class="ert-print-row person-phone">'+escapeHtml(p?.phone||"")+'</div><div class="ert-print-row person-aid">'+(p?'✓':'')+'</div></div>';
   });
