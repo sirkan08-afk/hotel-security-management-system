@@ -31,7 +31,7 @@ button{border:0;border-radius:8px;padding:10px 14px;font:700 13px Arial,"Noto Sa
 .formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.formgrid .wide{grid-column:span 2}.form-actions{display:flex;gap:8px;align-items:end}
 .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px;font-size:12px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{background:#f6f8fa;color:#425466}.mini-photo{width:36px;height:40px;border-radius:5px;background:#edf2f6 center/500% 500% no-repeat}
 .preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.preview-shift{border:1px solid var(--line);border-radius:10px;padding:12px}.preview-shift h3{margin:0 0 8px;font-size:14px}.preview-shift p{font-size:12px;color:#526579;margin:6px 0}
-footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}
+footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}\n.print-meta{display:none}
 @media(max-width:1050px){.roster-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){header{padding:17px}.head{align-items:flex-start;flex-direction:column}main{padding:14px}.roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.preview-grid{grid-template-columns:1fr}.toolbar .spacer{display:none}}
 @media(max-width:420px){.roster-grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.person-card .body{padding:10px}}
@@ -39,7 +39,7 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}
 @media print{
  @page{size:A4 landscape;margin:9mm}
  body{background:#fff!important;font-size:10px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- header{padding:8px 12px!important;background:#10243a!important}
+ header{padding:8px 12px!important;background:#10243a!important}\n .print-meta{display:block!important;text-align:right;font-size:10px;font-weight:700;color:#334155;margin:5px 0 7px!important}
  .head{max-width:none!important}.brand b{font-size:15px!important}.headnote{font-size:10px!important}
  main{max-width:none!important;padding:8px 0!important}
  .toolbar,#staffPanel,.panel,footer,.status{display:none!important}
@@ -56,6 +56,7 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}
 </head>
 <body>
 <header><div class="head"><div class="brand"><b>HOTEL SECURITY</b>EMERGENCY RESPONSE TEAM · ERT CHART</div><div class="headnote">Security Portal · ERT Staff Assignment</div></div></header>
+<div class="print-meta" id="printDateLine"></div>
 <main>
 <div class="toolbar">
  <div class="field"><label for="chartDate">วันที่จัดทำ ERT Chart</label><input id="chartDate" type="date"></div>
@@ -166,7 +167,8 @@ let departments=read("ert_demo_departments",defaultDepts);
 let editingId=null,selectedPhotos={};
 const $=id=>document.getElementById(id);
 function localDate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
-$("chartDate").value=localDate();
+function updatePrintDate(){const value=$("chartDate").value;const date=value?new Date(value+"T00:00:00"):new Date();$("printDateLine").textContent="ERT CHART · DATE: "+date.toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"});}
+$("chartDate").value=localDate();updatePrintDate();
 function saveLocal(){localStorage.setItem("ert_demo_staff",JSON.stringify(staff));localStorage.setItem("ert_demo_charts",JSON.stringify(charts));localStorage.setItem("ert_demo_departments",JSON.stringify(departments))}
 function getChart(){return charts[$("chartDate").value]||{}}
 function currentPerson(shift,role){return getChart()?.[shift]?.[role]||""}
@@ -228,7 +230,7 @@ $("saveBtn").onclick=async()=>{
  }catch(err){$("statusLine").textContent="บันทึกไม่สำเร็จ: "+(err.message||"ตรวจสอบสิทธิ์ ADMIN/SECURITY");}
  finally{$("saveBtn").disabled=false;$("saveBtn").textContent="บันทึก ERT Chart"}
 };
-$("chartDate").onchange=()=>{renderSlots();renderPreview();const d=$("chartDate").value;$("statusLine").textContent="กำลังแสดง ERT Chart วันที่ "+d+(charts[d]?" · พบข้อมูลเดิม":" · ยังไม่มีข้อมูลที่บันทึกไว้");loadCloudChart(d)};
+$("chartDate").onchange=()=>{updatePrintDate();renderSlots();renderPreview();const d=$("chartDate").value;$("statusLine").textContent="กำลังแสดง ERT Chart วันที่ "+d+(charts[d]?" · พบข้อมูลเดิม":" · ยังไม่มีข้อมูลที่บันทึกไว้");loadCloudChart(d)};
 $("previewBtn").onclick=()=>{$("previewGrid").scrollIntoView({behavior:"smooth",block:"center"})};
 renderDepartments();renderRoles();renderStaff();renderSlots();renderPreview();loadCloudChart($("chartDate").value);
 </script>
