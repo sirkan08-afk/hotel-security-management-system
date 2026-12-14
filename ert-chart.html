@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#10243a">
 <title>ERT Chart | Security Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="ert-source-data.js?v=4"></script>
 <style>
 :root{--navy:#10243a;--blue:#1d4668;--bg:#f2f5f8;--line:#e1e7ed;--muted:#718096;--green:#16845b;--red:#b42318}
@@ -70,6 +72,39 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}\n.print-me
  .ert-print-row.person-aid{font-size:9pt}
  .ert-print-empty{width:.16in;height:.06in;background:#000;display:block}
 }
+
+/* Exact-screen rendering used by the PDF exporter */
+html.pdf-export,body.pdf-export{width:14in!important;height:8.5in!important;min-height:8.5in!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+body.pdf-export{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;font-family:Arial,"Noto Sans Thai",sans-serif!important;color:#111!important}
+body.pdf-export>header,body.pdf-export>.print-meta,body.pdf-export>main{display:none!important}
+body.pdf-export #printSheet{display:block!important;position:fixed!important;left:0!important;top:0!important;width:14in!important;height:8.5in!important;min-width:14in!important;max-width:14in!important;min-height:8.5in!important;max-height:8.5in!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important;z-index:999999!important}
+body.pdf-export .ert-print-page{position:relative;width:14in!important;height:8.5in!important;min-width:14in!important;max-width:14in!important;min-height:8.5in!important;max-height:8.5in!important;background:#fff;overflow:hidden}
+body.pdf-export .ert-print-head{position:absolute;left:.7in;top:.25in;width:12in;height:1.15in;display:grid;grid-template-columns:1.55in 1fr;column-gap:.1in;align-items:center}
+body.pdf-export .ert-print-logo{width:1.12in;height:1.12in;object-fit:contain;justify-self:center;align-self:center}
+body.pdf-export .ert-print-title{text-align:center;line-height:1.1;align-self:center}
+body.pdf-export .ert-print-title strong{display:block;font-size:17pt;font-weight:800;letter-spacing:.2px}
+body.pdf-export .ert-print-title span{display:block;font-size:9pt;margin-top:2mm}
+body.pdf-export .ert-print-table{position:absolute;left:.7in;top:1.55in;width:12in}
+body.pdf-export .ert-print-columns{display:grid;grid-template-columns:1.45in repeat(5,minmax(0,1fr));column-gap:.1in;height:.23in;margin-bottom:.07in}
+body.pdf-export .ert-print-columns>div{border:1.6px solid #000;display:flex;align-items:center;justify-content:center;font-size:9pt;white-space:nowrap}
+body.pdf-export .ert-print-columns>div:first-child{border:0}
+body.pdf-export .ert-print-shift{display:grid;grid-template-columns:1.45in repeat(5,minmax(0,1fr));column-gap:.1in;height:1.93in;margin-bottom:.05in}
+body.pdf-export .ert-print-shift:last-child{margin-bottom:0}
+body.pdf-export .ert-print-shift-label{border:1.8px solid #000;box-shadow:inset 0 0 0 1px #000;display:grid;grid-template-rows:1.27in .22in .22in .22in;text-align:center;font-size:9pt;min-width:0;overflow:hidden}
+body.pdf-export .ert-print-left-top{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:.12in .04in;text-align:center}
+body.pdf-export .ert-print-left-row{border-top:1px solid #111;display:flex;align-items:center;justify-content:center;text-align:center;font-size:8.5pt;line-height:1}
+body.pdf-export .ert-print-shift-label .shift-name{margin-top:.05in}
+body.pdf-export .ert-print-shift-label .response-time{line-height:1.5}
+body.pdf-export .ert-print-person{height:1.93in;border:1.8px solid #000;box-shadow:inset 0 0 0 1px #000;background:#fff;display:grid;grid-template-rows:1.27in .22in .22in .22in;min-width:0;overflow:hidden}
+body.pdf-export .ert-print-photo{width:100%;height:1.27in;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;padding:.035in;box-sizing:border-box}
+body.pdf-export .ert-print-photo img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;display:block}
+body.pdf-export .ert-print-atlas{display:block;width:.90in;height:1.20in;max-width:100%;max-height:100%;flex:0 0 auto;background-size:500% 500%;background-repeat:no-repeat;background-color:#fff}
+body.pdf-export .ert-print-row{border-top:1.2px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;padding:0 1px;white-space:nowrap;overflow:hidden;font-size:8.5pt;line-height:1}
+body.pdf-export .ert-print-row.person-name{font-size:7.7pt;font-weight:700}
+body.pdf-export .ert-print-row.person-phone{font-size:8.5pt}
+body.pdf-export .ert-print-row.person-aid{font-size:9pt}
+body.pdf-export .ert-print-empty{width:.16in;height:.06in;background:#000;display:block}
+
 </style>
 </head>
 <body>
@@ -82,7 +117,7 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}\n.print-me
  <div class="field"><label for="chartRef">ชื่อชุดข้อมูล</label><input id="chartRef" value="Daily ERT Chart" readonly></div>
  <div class="spacer"></div>
  <button class="secondary" id="manageBtn">จัดการรายชื่อพนักงาน</button>
- <button class="outline" id="printBtn">พิมพ์ / บันทึก PDF</button>
+ <button class="outline" id="printBtn">สร้าง / บันทึก PDF</button>
  <button class="primary" id="saveBtn">บันทึก ERT Chart</button>
 </div>
 <div class="status" id="statusLine">เลือกวันที่และกำหนดพนักงานประจำแต่ละกะได้ ระบบบันทึกข้อมูลลงฐานข้อมูลกลางของ Security Portal</div>
@@ -266,9 +301,32 @@ async function waitForPrintImages(){
  if(document.fonts?.ready)await document.fonts.ready;
 }
 $("printBtn").onclick=async()=>{
- renderPrintSheet();
- await waitForPrintImages();
- window.print();
+ const btn=$("printBtn");
+ const oldLabel=btn.textContent;
+ btn.disabled=true;btn.textContent="กำลังสร้าง PDF...";
+ try{
+  if(!window.html2canvas||!window.jspdf?.jsPDF)throw new Error("โหลดเครื่องมือสร้าง PDF ไม่สำเร็จ กรุณารีเฟรชหน้าแล้วลองอีกครั้ง");
+  renderPrintSheet();
+  await waitForPrintImages();
+  document.documentElement.classList.add("pdf-export");
+  document.body.classList.add("pdf-export");
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const page=$("printSheet").querySelector(".ert-print-page");
+  const canvas=await html2canvas(page,{backgroundColor:"#ffffff",scale:3,useCORS:true,allowTaint:false,width:1344,height:816,windowWidth:1344,windowHeight:816,scrollX:0,scrollY:0,logging:false});
+  const image=canvas.toDataURL("image/jpeg",0.98);
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF({orientation:"landscape",unit:"pt",format:[1008,612],compress:true});
+  pdf.addImage(image,"JPEG",0,0,1008,612,undefined,"FAST");
+  const date=$("chartDate").value||"ERT";
+  pdf.save("ERT-Chart-"+date+".pdf");
+ }catch(err){
+  console.error("ERT PDF export:",err);
+  alert(err.message||"ไม่สามารถสร้าง PDF ได้");
+ }finally{
+  document.documentElement.classList.remove("pdf-export");
+  document.body.classList.remove("pdf-export");
+  btn.disabled=false;btn.textContent=oldLabel;
+ }
 };
 const ERT_SUPABASE_URL="https://nldoneixnuapuzpeeznl.supabase.co";
 const ERT_SUPABASE_KEY="sb_publishable_igE41YhbVSgCQijy3nTCPg_3C-PyGiI";
