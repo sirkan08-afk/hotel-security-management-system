@@ -38,12 +38,12 @@ footer{padding:18px 0;color:#8291a0;font-size:11px;text-align:center}\n.print-me
 
 #printSheet{display:none}
 @media print{
- @page{size:legal landscape;margin:0}
+ @page{size:14in 8.5in;margin:0}
  html,body{width:14in!important;height:8.5in!important;min-height:8.5in!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
  body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;font-family:Arial,"Noto Sans Thai",sans-serif!important;color:#111!important}
  body>header,body>.print-meta,body>main{display:none!important}
- #printSheet{display:block!important;width:14in!important;height:8.5in!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
- .ert-print-page{position:relative;width:14in;height:8.5in;background:#fff;overflow:hidden}
+ #printSheet{display:block!important;width:14in!important;height:8.5in!important;min-width:14in!important;max-width:14in!important;min-height:8.5in!important;max-height:8.5in!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important;break-after:avoid!important;page-break-after:avoid!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .ert-print-page{position:relative;width:14in!important;height:8.5in!important;min-width:14in!important;max-width:14in!important;min-height:8.5in!important;max-height:8.5in!important;background:#fff;overflow:hidden;break-after:avoid!important;page-break-after:avoid!important;break-inside:avoid!important;page-break-inside:avoid!important}
  .ert-print-head{position:absolute;left:.7in;top:.25in;width:12in;height:1.15in;display:grid;grid-template-columns:1.55in 1fr;column-gap:.1in;align-items:center}
  .ert-print-logo{width:1.12in;height:1.12in;object-fit:contain;justify-self:center;align-self:center}
  .ert-print-title{text-align:center;line-height:1.1;align-self:center}
