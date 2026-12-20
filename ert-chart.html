@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10243a">
 <title>ERT Chart | Security Portal</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="ert-source-data.js?v=4"></script>
 <style>
@@ -116,10 +115,10 @@ body.pdf-export .ert-print-empty{width:.16in;height:.06in;background:#000;displa
  <div class="field"><label for="chartRef">ชื่อชุดข้อมูล</label><input id="chartRef" value="Daily ERT Chart" readonly></div>
  <div class="spacer"></div>
  <button class="secondary" id="manageBtn">จัดการรายชื่อพนักงาน</button>
- <button class="outline" id="printBtn">ดูตัวอย่าง / บันทึก PDF</button>
- <button class="primary" id="saveBtn">บันทึก ERT Chart</button>
+ <button class="outline" id="printBtn">ดูตัวอย่าง / ดาวน์โหลด PDF</button>
+ 
 </div>
-<div class="status" id="statusLine">เลือกวันที่และกำหนดพนักงานประจำแต่ละกะได้ ระบบบันทึกข้อมูลลงฐานข้อมูลกลางของ Security Portal</div>
+<div class="status" id="statusLine">เลือกวันที่และกำหนดพนักงานทั้ง 3 กะได้ การจัดเวรจะอยู่ชั่วคราวในหน้านี้เท่านั้น ไม่บันทึกประวัติ ERT</div>
 <section class="shift-panel" id="morning"><div class="shift-head"><h2>Morning Shift</h2><span class="shift-time">07:00 – 15:00</span></div><div class="roster-grid" id="grid-morning"></div></section>
 <section class="shift-panel" id="afternoon"><div class="shift-head"><h2>Afternoon Shift</h2><span class="shift-time">15:00 – 23:00</span></div><div class="roster-grid" id="grid-afternoon"></div></section>
 <section class="shift-panel" id="night"><div class="shift-head"><h2>Night Shift</h2><span class="shift-time">23:00 – 07:00</span></div><div class="roster-grid" id="grid-night"></div></section>
@@ -189,32 +188,20 @@ night:{front:"src08",security:"",engineer:"src02",sct:"src21",mod:""}
 }};
 
 const importedStaff=(window.ERT_SOURCE_DATA?.staff||sourceStaff).map(p=>({...p,photoId:Array.isArray(p.photoId)?p.photoId.join(", "):(p.photoId||""),dept:p.dept||"ไม่ระบุ",role:p.role||"all",photo:p.photo||""}));
-const importedCharts=window.ERT_SOURCE_DATA?.charts||sourceCharts;
 const savedStaff=read("ert_demo_staff",null);
-const savedCharts=read("ert_demo_charts",null);
 const normName=value=>String(value||"").trim().replace(/\\s+/g," ").toLowerCase();
 const importedByName=new Map(importedStaff.map(p=>[normName(p.name),p]));
-const legacyIdMap=new Map(sourceStaff.map(p=>[p.id,importedByName.get(normName(p.name))?.id]).filter(x=>x[1]));
 const customStaff=Array.isArray(savedStaff)?savedStaff.filter(p=>!importedStaff.some(base=>base.id===p.id||normName(base.name)===normName(p.name))&&!/^src\\d+$/i.test(p.id||"")):[];
 staff=importedStaff.map(base=>{
  const saved=Array.isArray(savedStaff)?savedStaff.find(p=>p.id===base.id):null;
  if(!saved)return {...base};
  return {...base,...saved,id:base.id,photoAtlas:base.photoAtlas,photoIndex:base.photoIndex,photoId:base.photoId,roles:base.roles,dept:saved.dept&&saved.dept!=="ไม่ระบุ"?saved.dept:base.dept,role:saved.role&&saved.role!=="all"?saved.role:base.role};
 }).concat(customStaff);
-charts={...importedCharts,...(savedCharts||{})};
-const validStaffIds=new Set(staff.map(p=>p.id));
-Object.values(charts).forEach(day=>{
- Object.values(day||{}).forEach(shift=>{
-  Object.keys(shift||{}).forEach(role=>{
-   const value=shift[role];
-   if(legacyIdMap.has(value))shift[role]=legacyIdMap.get(value);
-   else if(value&&!validStaffIds.has(value))shift[role]="";
-  });
- });
-});
-localStorage.setItem("ert_data_version","4");
+charts={};
+// Remove any old browser-side ERT assignment cache; daily chart selections are temporary only.
+localStorage.removeItem("ert_demo_charts");
+localStorage.setItem("ert_data_version","5");
 localStorage.setItem("ert_demo_staff",JSON.stringify(staff));
-localStorage.setItem("ert_demo_charts",JSON.stringify(charts));
 
 let departments=read("ert_demo_departments",defaultDepts);
 let editingId=null,selectedPhotos={};
@@ -222,7 +209,7 @@ const $=id=>document.getElementById(id);
 function localDate(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function updatePrintDate(){const value=$("chartDate").value;const date=value?new Date(value+"T00:00:00"):new Date();$("printDateLine").textContent="ERT CHART · DATE: "+date.toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"});}
 $("chartDate").value=localDate();updatePrintDate();
-function saveLocal(){localStorage.setItem("ert_demo_staff",JSON.stringify(staff));localStorage.setItem("ert_demo_charts",JSON.stringify(charts));localStorage.setItem("ert_demo_departments",JSON.stringify(departments))}
+function saveLocal(){localStorage.setItem("ert_demo_staff",JSON.stringify(staff));localStorage.setItem("ert_demo_departments",JSON.stringify(departments))}
 function getChart(){return charts[$("chartDate").value]||{}}
 function currentPerson(shift,role){return getChart()?.[shift]?.[role]||""}
 function personById(id){return staff.find(p=>p.id===id)}
@@ -412,32 +399,8 @@ $("printBtn").onclick=async()=>{
   alert(err.message||"ไม่สามารถสร้าง PDF ได้");
  }finally{btn.disabled=false;btn.textContent=oldLabel}
 };
-const ERT_SUPABASE_URL="https://nldoneixnuapuzpeeznl.supabase.co";
-const ERT_SUPABASE_KEY="sb_publishable_igE41YhbVSgCQijy3nTCPg_3C-PyGiI";
-const ertDb=window.supabase?.createClient(ERT_SUPABASE_URL,ERT_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-async function loadCloudChart(date){
- if(!ertDb)return;
- try{
-  const {data,error}=await ertDb.from("ert_chart_assignments").select("assignments").eq("chart_date",date).maybeSingle();
-  if(error)throw error;
-  if(data?.assignments){charts[date]=data.assignments;saveLocal();renderSlots();renderPreview();$("statusLine").innerHTML='โหลด ERT Chart วันที่ <strong>'+date+'</strong> จากฐานข้อมูลกลางแล้ว';}
- }catch(err){console.warn("ERT cloud load:",err);$("statusLine").textContent="ไม่สามารถโหลดข้อมูลกลางได้: "+(err.message||"ตรวจสอบสิทธิ์การเข้าใช้งาน");}
-}
-$("saveBtn").onclick=async()=>{
- const date=$("chartDate").value;if(!date){alert("กรุณาเลือกวันที่");return}
- saveLocal();$("saveBtn").disabled=true;$("saveBtn").textContent="กำลังบันทึก...";
- try{
-  if(!ertDb)throw new Error("ไม่พบการเชื่อมต่อฐานข้อมูล");
-  const {data:{session}}=await ertDb.auth.getSession();
-  if(!session)throw new Error("กรุณาเข้าสู่ระบบ Security Portal ก่อนบันทึก");
-  const {error}=await ertDb.from("ert_chart_assignments").upsert({chart_date:date,assignments:charts[date]||{},updated_by:session.user.id,updated_at:new Date().toISOString()},{onConflict:"chart_date"});
-  if(error)throw error;
-  $("statusLine").innerHTML='บันทึก ERT Chart วันที่ <strong>'+date+'</strong> ลงฐานข้อมูลกลางสำเร็จ';
- }catch(err){$("statusLine").textContent="บันทึกไม่สำเร็จ: "+(err.message||"ตรวจสอบสิทธิ์ ADMIN/SECURITY");}
- finally{$("saveBtn").disabled=false;$("saveBtn").textContent="บันทึก ERT Chart"}
-};
-$("chartDate").onchange=()=>{updatePrintDate();renderSlots();renderPreview();const d=$("chartDate").value;$("statusLine").textContent="กำลังแสดง ERT Chart วันที่ "+d+(charts[d]?" · พบข้อมูลเดิม":" · ยังไม่มีข้อมูลที่บันทึกไว้");loadCloudChart(d)};
+$("chartDate").onchange=()=>{updatePrintDate();renderSlots();renderPreview();const d=$("chartDate").value;$("statusLine").textContent="กำลังจัด ERT Chart วันที่ "+d+" · การจัดเวรนี้ไม่ถูกบันทึกและจะเริ่มใหม่เมื่อเปิดหน้าอีกครั้ง"};
 $("previewBtn").onclick=()=>{$("previewGrid").scrollIntoView({behavior:"smooth",block:"center"})};
-renderDepartments();renderRoles();renderStaff();renderSlots();renderPreview();loadCloudChart($("chartDate").value);
+renderDepartments();renderRoles();renderStaff();renderSlots();renderPreview();
 </script>
 </body></html>
