@@ -181,12 +181,6 @@ const sourceStaff=[
 ["K.Waritsara Phonlar(Ying)","088 581 7315",""],
 ["K.Wittanapon Thanwarawat(K.Karn)","096 649 8284",""]
 ].map((x,i)=>({id:"src"+String(i+1).padStart(2,"0"),name:x[0],phone:x[1],photoId:x[2],dept:"ไม่ระบุ",role:"all",photo:""}));
-const sourceCharts={"2026-12-13":{
-morning:{front:"src24",security:"",engineer:"src01",sct:"src21",mod:"src19"},
-afternoon:{front:"src09",security:"src25",engineer:"src13",sct:"src21",mod:"src19"},
-night:{front:"src08",security:"",engineer:"src02",sct:"src21",mod:""}
-}};
-
 const importedStaff=(window.ERT_SOURCE_DATA?.staff||sourceStaff).map(p=>({...p,photoId:Array.isArray(p.photoId)?p.photoId.join(", "):(p.photoId||""),dept:p.dept||"ไม่ระบุ",role:p.role||"all",photo:p.photo||""}));
 const savedStaff=read("ert_demo_staff",null);
 const normName=value=>String(value||"").trim().replace(/\\s+/g," ").toLowerCase();
