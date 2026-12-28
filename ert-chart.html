@@ -372,6 +372,11 @@ async function buildErtVectorPdf(){
     // Draw a crisp vector check mark rather than a raster glyph.
     pdf.setLineWidth(1.5);pdf.line(cx+colW/2-4,rowTop+2.5*rowH+1,cx+colW/2-1,rowTop+2.5*rowH+4);
     pdf.line(cx+colW/2-1,rowTop+2.5*rowH+4,cx+colW/2+5,rowTop+2.5*rowH-3);
+   }else{
+    // Match the reference ERT PDF: show a centered black dash in an unassigned photo cell.
+    const dashW=.16*PT,dashH=.06*PT;
+    pdf.setFillColor(0,0,0);
+    pdf.rect(cx+(colW-dashW)/2,sy+(photoH-dashH)/2,dashW,dashH,"F");
    }
   }
  }
